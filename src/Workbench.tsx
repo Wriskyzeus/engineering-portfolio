@@ -1,42 +1,16 @@
 // The origin is on the workbench surface.
 // X goes right, Y goes up, Z comes toward the visitor.
-import { useEffect, useMemo } from 'react'
+import { useSurface, randomSource } from './surfaces'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DeskCamera, initialView } from './DeskCamera'
 import PortfolioMenu from './PortfolioMenu'
 import Lamp from './Lamp'
+import Bench from './Bench'
 import Nameplate from './Nameplate'
 
 const program = 'Electrical Engineering and Computer Technology'
 const school = 'University of Ottawa'
-
-// Paint the surfaces once, locally, without downloading textures.
-type Paint = (ctx: CanvasRenderingContext2D, width: number, height: number) => void
-
-function useSurface(width: number, height: number, paint: Paint) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    paint(canvas.getContext('2d')!, width, height)
-    const map = new THREE.CanvasTexture(canvas)
-    map.colorSpace = THREE.SRGBColorSpace
-    map.anisotropy = 4
-    return map
-  }, [width, height, paint])
-  useEffect(() => () => texture.dispose(), [texture])
-  return texture
-}
-
-// A repeatable grain pattern keeps the surfaces stable across reloads.
-function randomSource() {
-  let state = 125
-  return () => {
-    state = (1664525 * state + 1013904223) >>> 0
-    return state / 4294967296
-  }
-}
 
 function paintWall(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const bg = ctx.createLinearGradient(0, 0, 0, h)
@@ -65,68 +39,6 @@ function paintWall(ctx: CanvasRenderingContext2D, w: number, h: number) {
     for (let c = 0; c < 3; c++) pixels.data[p+c] += grain
   }
   ctx.putImageData(pixels, 0, 0)
-}
-
-function paintWood(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const rand = randomSource()
-  ctx.fillStyle = '#bf8c61'
-  ctx.fillRect(0, 0, w, h)
-  for (let i = 0; i < 7500; i++) {
-    const y = rand()*h
-    const x = rand()*w - 800
-    ctx.strokeStyle = rand() < .5 ? '#63371625' : '#ffddab40'
-    ctx.lineWidth = .25 + rand()*1.5
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.bezierCurveTo(x+260, y+8*Math.sin(y*.04), x+470, y-8*Math.cos(y*.02), x+800, y+rand()*2)
-    ctx.stroke()
-  }
-  const shade = ctx.createLinearGradient(0, 0, 0, h)
-  shade.addColorStop(0, '#2c140dd9')
-  shade.addColorStop(.16, '#2c140d17')
-  shade.addColorStop(1, '#ffffff0a')
-  ctx.fillStyle = shade
-  ctx.fillRect(0,0,w,h)
-}
-
-function paintMat(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = '#224047'
-  ctx.fillRect(0, 0, w, h)
-  // Grid lines and fine ruler ticks.
-  for (let x = 20; x <= w-20; x += 40) {
-    ctx.fillStyle = (x-20)%200 ? '#daead937' : '#daead97a'
-    ctx.fillRect(x,20,1.6,h-40)
-  }
-  for (let y = 20; y <= h-20; y += 40) {
-    ctx.fillStyle = (y-20)%200 ? '#daead937' : '#daead97a'
-    ctx.fillRect(20,y,w-40,1.6)
-  }
-  ctx.fillStyle = '#ece9d6aa'
-  for (let x = 20; x <= w-20; x+=4) {
-    const n = (x-20)%40 === 0 ? 15 : (x-20)%20 === 0 ? 10 : 5
-    ctx.fillRect(x,h-20,1.2,n)
-  }
-}
-
-function Bench() {
-  const wood = useSurface(2048,1024,paintWood)
-  const mat = useSurface(1640,840,paintMat)
-  return (
-    <group>
-      <mesh position={[0,-.22,.12]} receiveShadow>
-        <boxGeometry args={[32,.44,5.04]} />
-        <meshStandardMaterial map={wood} roughness={.68} />
-      </mesh>
-      <mesh position={[-.28,.012,.36]} receiveShadow>
-        <boxGeometry args={[7.8,.024,4]} />
-        <meshStandardMaterial color="#112627" />
-      </mesh>
-      <mesh position={[-.28,.025,.36]} rotation={[-Math.PI/2,0,0]} receiveShadow>
-        <planeGeometry args={[7.8,4]} />
-        <meshStandardMaterial map={mat} roughness={.83} />
-      </mesh>
-    </group>
-  )
 }
 
 function Room() {
