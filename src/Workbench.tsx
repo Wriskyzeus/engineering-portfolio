@@ -5,6 +5,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DeskCamera, initialView } from './DeskCamera'
 import PortfolioMenu from './PortfolioMenu'
+import Lamp from './Lamp'
 import Nameplate from './Nameplate'
 
 const program = 'Electrical Engineering and Computer Technology'
@@ -128,84 +129,17 @@ function Bench() {
   )
 }
 
-// A pivoting task lamp with paired arms and brass hinge pins.
-function Lamp() {
-  const cable = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0,.05,0), new THREE.Vector3(-.7,.029,.25),
-    new THREE.Vector3(-1.3,.028,.1), new THREE.Vector3(-2,.028,.7),
-  ]), [])
-  return (
-    <group>
-      <mesh>
-        <tubeGeometry args={[cable,24,.019,8,false]} />
-        <meshStandardMaterial color="#211d1c" />
-      </mesh>
-      <mesh position={[0,.067,0]} castShadow>
-        <cylinderGeometry args={[.36,.47,.13,48]} />
-        <meshStandardMaterial color="#292a2c" metalness={.34} />
-      </mesh>
-      <mesh position={[0,.044,0]}>
-        <cylinderGeometry args={[.46,.46,.023,48]} />
-        <meshStandardMaterial color="#c6955f" metalness={.4} />
-      </mesh>
-      {[0,1].map(i => (
-        <group key={i} position={[-.34,.845+i*1.33,0]} rotation={[0,0,i ? -.472 : .472]}>
-          {[-.08,.08].map(x => (
-            <mesh key={x} position={[x,0,0]} castShadow>
-              <boxGeometry args={[.056,1.5,.088]} />
-              <meshStandardMaterial color="#343536" metalness={.35} roughness={.45} />
-            </mesh>
-          ))}
-          <mesh position={[0,-.22,0]}>
-            <cylinderGeometry args={[.024,.024,.86,12]} />
-            <meshStandardMaterial color="#978770" metalness={.45} />
-          </mesh>
-        </group>
-      ))}
-      {[0,1,2].map(i => (
-        <group key={i} position={[i === 1 ? -.68 : 0,.18+i*1.33,0]} rotation={[Math.PI/2,0,0]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[.133,.133,.16,32]} />
-            <meshStandardMaterial color="#27282b" />
-          </mesh>
-          <mesh position={[0,.085,0]}>
-            <cylinderGeometry args={[.067,.067,.025,24]} />
-            <meshStandardMaterial color="#d7a568" metalness={.36} />
-          </mesh>
-        </group>
-      ))}
-      <group position={[0,2.84,.07]} rotation={[-.35,0,.62]}>
-        <mesh position={[0,-.16,0]} castShadow>
-          <cylinderGeometry args={[.115,.13,.32,32]} />
-          <meshStandardMaterial color="#28292b" />
-        </mesh>
-        <mesh position={[0,-.45,0]} castShadow>
-          <cylinderGeometry args={[.16,.46,.42,48]} />
-          <meshStandardMaterial color="#363638" roughness={.4} metalness={.28} />
-        </mesh>
-        <mesh position={[0,-.663,0]}>
-          <cylinderGeometry args={[.445,.445,.012,48]} />
-          <meshBasicMaterial color="#ffedbf" toneMapped={false} />
-        </mesh>
-        <mesh position={[0,-.66,0]} rotation={[Math.PI/2,0,0]}>
-          <torusGeometry args={[.454,.014,8,48]} />
-          <meshStandardMaterial color="#d6b381" />
-        </mesh>
-        <pointLight position={[0,-.86,0]} intensity={5} distance={5} color="#ffd799" />
-      </group>
-    </group>
-  )
-}
-
 function Room() {
   const aspect = useThree(s => s.size.width / Math.max(s.size.height, 1))
   const wall = useSurface(3072,1024,paintWall)
   // Give the lamp and sign more room on wide displays. Leave space for navigation.
   const extraWidth = THREE.MathUtils.clamp(aspect - 1.78, 0, 1.5)
   const signOffset = -.36 * THREE.MathUtils.smoothstep(aspect, 1.35, 1.6) - extraWidth * 1.08
-  const lampX = -Math.min(4.02 + extraWidth * 2.24, 2.21 * aspect)
   const signWidth = Math.min(5.64 + extraWidth * .48, 5.14 * aspect)
   const lampScale = THREE.MathUtils.lerp(Math.min(.62, aspect * .81), 1, THREE.MathUtils.smoothstep(aspect, 1.57, 1.76))
+  // Reserve space for the elbow, even on narrow screens.
+  const leftLimit = 2.62 * aspect - .86 * lampScale
+  const lampX = -Math.min(4.02 + extraWidth * 2.24, 2.21 * aspect, leftLimit)
   return (
     <>
       <hemisphereLight intensity={1.45} color="#fff5ee" groundColor="#ba9979" />
