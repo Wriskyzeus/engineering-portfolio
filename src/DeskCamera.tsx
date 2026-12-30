@@ -18,7 +18,7 @@ const horizontal = .56
 const vertical = .21
 const response = 6
 
-export function DeskCamera() {
+export function DeskCamera({ onMove }: { onMove: (x: number, y: number) => void }) {
   const canvas = useThree(state => state.gl.domElement)
   const invalidate = useThree(state => state.invalidate)
   const target = useRef({ x: 0, y: 0 })
@@ -78,6 +78,8 @@ export function DeskCamera() {
       // With frameloop="demand", stop requesting frames once the camera settles.
       invalidate()
     }
+    // Share the eased motion, including reduced-motion and pointer-leave resets.
+    onMove(pos.x / horizontal, (pos.y - height) / vertical)
     if (!('isPerspectiveCamera' in camera) || !size.width || !size.height) return
 
     // Shift the lens instead of tilting or turning the camera. The desk centre

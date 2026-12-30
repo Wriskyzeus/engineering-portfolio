@@ -156,7 +156,8 @@ function buildLamp() {
   return { meshes, envMap }
 }
 
-export default function Lamp() {
+export default function Lamp({ scale }: { scale: number }) {
+  const target = useMemo(() => new THREE.Object3D(), [])
   const lamp = useMemo(buildLamp, [])
   useEffect(() => () => {
     for (const { geometry, material } of lamp.meshes) {
@@ -168,6 +169,11 @@ export default function Lamp() {
   return <>
     {lamp.meshes.map(({ geometry, material }) =>
       <mesh key={material.uuid} geometry={geometry} material={material} castShadow />)}
-    <pointLight position={at(1.05)} intensity={5} distance={5} color="#ffd799" />
+    {/* Aim from inside the shade. Both points inherit the lamp transform.
+        Compensate for inverse-square falloff when the mobile layout scales it. */}
+    <primitive object={target} position={at(4)} />
+    <spotLight position={at(.74)} target={target} angle={.86} penumbra={.93}
+      intensity={46*scale*scale} distance={6.8*scale} decay={2} color="#ffcd88" />
+    <pointLight position={at(1.05)} intensity={2.2*scale*scale} distance={4.5*scale} color="#ffce91" />
   </>
 }

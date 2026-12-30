@@ -86,7 +86,7 @@ function wordmark() {
   return letters
 }
 
-// A soft contact shadow follows the outlines where the blocks meet the wall.
+// Soft ambient occlusion fills the gap behind each letter. Daylight casts the moving shadow.
 // Build it once, independent of screen resolution and the scene shadow map.
 function contact(letters: THREE.Shape[], width: number, center: number, small: boolean) {
   const canvas = document.createElement('canvas')
@@ -107,7 +107,7 @@ function contact(letters: THREE.Shape[], width: number, center: number, small: b
     }
   }
   ctx.fillStyle = '#180d07'
-  for (const [blur, x, y, opacity] of small ? [[9,4,11,.72]] : [[19,10,27,.57],[8,4,13,.65]]) {
+  for (const [blur, x, y, opacity] of small ? [[10,0,2,.45]] : [[16,0,0,.39],[7,0,3,.32]]) {
     ctx.save()
     ctx.translate(x * scale, y * scale)
     ctx.globalAlpha = opacity

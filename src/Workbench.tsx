@@ -1,5 +1,6 @@
 // The origin is on the workbench surface.
 // X goes right, Y goes up, Z comes toward the visitor.
+import { useRef } from 'react'
 import { useSurface, randomSource } from './surfaces'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -14,14 +15,14 @@ const school = 'University of Ottawa'
 
 function paintWall(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const bg = ctx.createLinearGradient(0, 0, 0, h)
-  bg.addColorStop(0, '#383737')
-  bg.addColorStop(.83, '#242729')
-  bg.addColorStop(1, '#111315')
+  bg.addColorStop(0, '#363944')
+  bg.addColorStop(.83, '#242931')
+  bg.addColorStop(1, '#101317')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, w, h)
   const glow = ctx.createRadialGradient(w*.34, h*.58, 0, w*.34, h*.58, w*.31)
-  glow.addColorStop(0, '#ffdcac70')
-  glow.addColorStop(.45, '#f7d5b22a')
+  glow.addColorStop(0, '#ffdcac44')
+  glow.addColorStop(.45, '#f7d5b220')
   glow.addColorStop(1, '#fff4e000')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, w, h)
@@ -41,6 +42,25 @@ function paintWall(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.putImageData(pixels, 0, 0)
 }
 
+function Daylight() {
+  const sun = useRef<THREE.DirectionalLight>(null)
+  function followView(x: number, y: number) {
+    // Keep the window to the left. Move the light source, so highlights
+    // and cast shadows respond together while the lamp stays on its stand.
+    sun.current?.position.set(-3.3 + 2.55*x, 4.8 + 1.2*y, 6.4)
+  }
+  return <>
+    <DeskCamera onMove={followView} />
+    <hemisphereLight intensity={1.05} color="#dbeaff" groundColor="#b99478" />
+    <directionalLight ref={sun} position={[-3.3,4.8,6.4]} intensity={2.2} color="#fff1df"
+      castShadow shadow-mapSize={[1536,1536]} shadow-bias={-.0002}
+      shadow-radius={5} shadow-intensity={.68}
+      onUpdate={light => light.shadow.camera.updateProjectionMatrix()}
+      shadow-camera-far={25} shadow-camera-left={-8} shadow-camera-right={5}
+      shadow-camera-bottom={-4} shadow-camera-top={6} />
+  </>
+}
+
 function Room() {
   const aspect = useThree(s => s.size.width / Math.max(s.size.height, 1))
   const wall = useSurface(3072,1024,paintWall)
@@ -54,23 +74,16 @@ function Room() {
   const lampX = -Math.min(4.02 + extraWidth * 2.24, 2.21 * aspect, leftLimit)
   return (
     <>
-      <hemisphereLight intensity={1.45} color="#fff5ee" groundColor="#ba9979" />
-      {/* Fit the shadow depth range to the room. */}
-      <directionalLight position={[-4,6,3]} intensity={2.05} color="#fff0dd"
-        castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.00025}
-        onUpdate={light => light.shadow.camera.updateProjectionMatrix()}
-        shadow-camera-far={22} shadow-camera-left={-6} shadow-camera-right={6}
-        shadow-camera-bottom={-5} shadow-camera-top={5} />
-      <mesh position={[0,3.5,-2.4]}>
+      <mesh position={[0,3.5,-2.4]} receiveShadow>
         <planeGeometry args={[32,8]} />
-        <meshBasicMaterial map={wall} toneMapped={false} />
+        <meshStandardMaterial map={wall} roughness={1} />
       </mesh>
       <group position={[signOffset, 2.38 + signWidth / 38, -2.395]}>
         <Nameplate width={signWidth * .94} />
       </group>
       <Bench />
       <group position={[lampX,.025,-1.28]} scale={lampScale}>
-        <Lamp />
+        <Lamp scale={lampScale} />
       </group>
     </>
   )
@@ -84,7 +97,7 @@ export default function Workbench() {
       <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="demand" dpr={[1,1.75]}
         camera={initialView}
         gl={{antialias:true}} fallback={<p>Toufic Haddad · {program} · {school}</p>}>
-        <DeskCamera />
+        <Daylight />
         <Room />
       </Canvas>
       <PortfolioMenu />
