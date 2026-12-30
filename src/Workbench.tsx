@@ -1,8 +1,9 @@
-// Step 5.2 — a fixed camera looking at a real 3D desk. The origin is on its surface.
+// Step 5.3 — a desk with gentle pointer movement. The origin is on its surface.
 // X goes right, Y goes up, Z comes toward the visitor.
 import { useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { DeskCamera, initialView } from './DeskCamera'
 
 const name = 'TOUFIC HADDAD'
 const program = 'Electrical Engineering and Computer Technology'
@@ -137,8 +138,8 @@ function Bench() {
   const mat = useSurface(1640,840,paintMat)
   return (
     <group>
-      <mesh position={[0,-.105,.12]} receiveShadow>
-        <boxGeometry args={[24,.21,5.04]} />
+      <mesh position={[0,-.22,.12]} receiveShadow>
+        <boxGeometry args={[32,.44,5.04]} />
         <meshStandardMaterial map={wood} roughness={.68} />
       </mesh>
       <mesh position={[-.28,.012,.36]} receiveShadow>
@@ -226,8 +227,11 @@ function Room() {
   const aspect = useThree(s => s.size.width / Math.max(s.size.height, 1))
   const wall = useSurface(3072,1024,paintWall)
   const sign = useSurface(2048,512,paintSign)
-  const signOffset = -.32 * THREE.MathUtils.smoothstep(aspect, 1.5, 1.78)
-  const signWidth = Math.min(5.92, 5.32 * aspect)
+  // Give the lamp and sign more room on wide displays. Leave space for navigation.
+  const extraWidth = THREE.MathUtils.clamp(aspect - 1.78, 0, 1.5)
+  const signOffset = -.42 * THREE.MathUtils.smoothstep(aspect, 1.5, 1.78) - extraWidth * 1.08
+  const lampX = -Math.min(4.02 + extraWidth * 2.24, 2.21 * aspect)
+  const signWidth = Math.min(5.92 + extraWidth * .48, 5.32 * aspect)
   const lampScale = THREE.MathUtils.lerp(Math.min(.62, aspect * .81), 1, THREE.MathUtils.smoothstep(aspect, 1.57, 1.76))
   return (
     <>
@@ -237,7 +241,7 @@ function Room() {
         shadow-camera-left={-6} shadow-camera-right={6}
         shadow-camera-bottom={-5} shadow-camera-top={5} />
       <mesh position={[0,3.5,-2.4]}>
-        <planeGeometry args={[24,8]} />
+        <planeGeometry args={[32,8]} />
         <meshBasicMaterial map={wall} toneMapped={false} />
       </mesh>
       <mesh position={[signOffset,2.38,-2.38]}>
@@ -245,7 +249,7 @@ function Room() {
         <meshBasicMaterial map={sign} transparent toneMapped={false} />
       </mesh>
       <Bench />
-      <group position={[-Math.min(4.12,2.22*aspect),.025,-1.28]} scale={lampScale}>
+      <group position={[lampX,.025,-1.28]} scale={lampScale}>
         <Lamp />
       </group>
     </>
@@ -258,8 +262,9 @@ export default function Workbench() {
       <h1 className="sr-only">Toufic Haddad</h1>
       <p className="sr-only">{program} · {school}</p>
       <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="demand" dpr={[1,1.75]}
-        camera={{position:[0,3.1,8.2],rotation:[-.247,0,0], fov:32,near:.1,far:40}}
+        camera={initialView}
         gl={{antialias:true}} fallback={<p>Toufic Haddad · {program} · {school}</p>}>
+        <DeskCamera />
         <Room />
       </Canvas>
     </main>

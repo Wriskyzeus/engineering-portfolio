@@ -1,0 +1,82 @@
+import { useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { MathUtils } from 'three'
+
+// Set the default view once. The camera always looks at a point above the mat.
+const height = 3.1
+const distance = 8.2
+const focusHeight = height - distance * Math.tan(.247)
+export const initialView = {
+  position: [0, height, distance] as [number, number, number],
+  fov: 32, near: .1, far: 40,
+}
+
+// Travel in scene units from the centre to each edge of the preview.
+const horizontal = .38
+const vertical = .14
+const response = 6
+
+export function DeskCamera() {
+  const canvas = useThree(state => state.gl.domElement)
+  const invalidate = useThree(state => state.invalidate)
+  const target = useRef({ x: 0, y: 0 })
+  const snap = useRef(true)
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    function centre() {
+      target.current.x = 0
+      target.current.y = 0
+      snap.current = reduced.matches || document.hidden
+      invalidate()
+    }
+
+    function follow(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || reduced.matches || event.buttons) return
+      const box = canvas.getBoundingClientRect()
+      if (!box.width || !box.height) return
+      // Convert screen coordinates to a range of -1 to +1 around the centre.
+      target.current.x = MathUtils.clamp(2 * (event.clientX - box.left) / box.width - 1, -1, 1)
+      target.current.y = MathUtils.clamp(1 - 2 * (event.clientY - box.top) / box.height, -1, 1)
+      invalidate()
+    }
+
+    canvas.addEventListener('pointermove', follow)
+    canvas.addEventListener('pointerleave', centre)
+    canvas.addEventListener('pointercancel', centre)
+    window.addEventListener('blur', centre)
+    window.addEventListener('resize', centre)
+    document.addEventListener('visibilitychange', centre)
+    reduced.addEventListener('change', centre)
+    return () => {
+      canvas.removeEventListener('pointermove', follow)
+      canvas.removeEventListener('pointerleave', centre)
+      canvas.removeEventListener('pointercancel', centre)
+      window.removeEventListener('blur', centre)
+      window.removeEventListener('resize', centre)
+      document.removeEventListener('visibilitychange', centre)
+      reduced.removeEventListener('change', centre)
+    }
+  }, [canvas, invalidate])
+
+  useFrame(({ camera, size }, delta) => {
+    // Ease into position. Limit the time step after an idle period to avoid jumps.
+    const dt = Math.min(delta, 1 / 20)
+    const scale = Math.min(1, size.width / Math.max(1, size.height))
+    const x = horizontal * scale * target.current.x
+    const y = height + vertical * scale * target.current.y
+    const pos = camera.position
+    if (snap.current || Math.abs(pos.x - x) + Math.abs(pos.y - y) < .0005) {
+      pos.set(x, y, distance)
+      snap.current = false
+    } else {
+      pos.x = MathUtils.damp(pos.x, x, response, dt)
+      pos.y = MathUtils.damp(pos.y, y, response, dt)
+      // With frameloop="demand", stop requesting frames once the camera settles.
+      invalidate()
+    }
+    camera.lookAt(0, focusHeight, 0)
+  })
+  return null
+}
