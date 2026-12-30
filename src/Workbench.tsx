@@ -1,11 +1,12 @@
-// Step 5.3 — a desk with gentle pointer movement. The origin is on its surface.
+// The origin is on the workbench surface.
 // X goes right, Y goes up, Z comes toward the visitor.
 import { useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DeskCamera, initialView } from './DeskCamera'
+import PortfolioMenu from './PortfolioMenu'
+import Nameplate from './Nameplate'
 
-const name = 'TOUFIC HADDAD'
 const program = 'Electrical Engineering and Computer Technology'
 const school = 'University of Ottawa'
 
@@ -106,33 +107,6 @@ function paintMat(ctx: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
-// The lettering is a transparent wall decal. Its relief is painted into the texture.
-function paintSign(ctx: CanvasRenderingContext2D, w: number) {
-  function line(text: string, size: number, y: number, maxWidth: number) {
-    ctx.font = 'bold ' + size + 'px Arial, sans-serif'
-    const width = Math.min(ctx.measureText(text).width, maxWidth)
-    ctx.shadowColor = '#110c08f0'
-    ctx.shadowOffsetX = 12
-    ctx.shadowOffsetY = 19
-    ctx.shadowBlur = 18
-    ctx.fillStyle = '#161410'
-    ctx.fillText(text, 30, y, width)
-    ctx.shadowColor = 'transparent'
-    for (let i = Math.ceil(size/24); i > 0; i--) {
-      ctx.fillStyle = '#967c65'
-      ctx.fillText(text, 30+i*.7, y+i, width)
-    }
-    const face = ctx.createLinearGradient(0,y-size,0,y)
-    face.addColorStop(0, '#fffaf0')
-    face.addColorStop(1, '#e7d4bf')
-    ctx.fillStyle = face
-    ctx.fillText(text, 30, y, width)
-  }
-  line(name, 252, 224, w-80)
-  line(program, 74, 354, w-95)
-  line(school, 74, 450, w-95)
-}
-
 function Bench() {
   const wood = useSurface(2048,1024,paintWood)
   const mat = useSurface(1640,840,paintMat)
@@ -226,28 +200,28 @@ function Lamp() {
 function Room() {
   const aspect = useThree(s => s.size.width / Math.max(s.size.height, 1))
   const wall = useSurface(3072,1024,paintWall)
-  const sign = useSurface(2048,512,paintSign)
   // Give the lamp and sign more room on wide displays. Leave space for navigation.
   const extraWidth = THREE.MathUtils.clamp(aspect - 1.78, 0, 1.5)
-  const signOffset = -.42 * THREE.MathUtils.smoothstep(aspect, 1.5, 1.78) - extraWidth * 1.08
+  const signOffset = -.36 * THREE.MathUtils.smoothstep(aspect, 1.35, 1.6) - extraWidth * 1.08
   const lampX = -Math.min(4.02 + extraWidth * 2.24, 2.21 * aspect)
-  const signWidth = Math.min(5.92 + extraWidth * .48, 5.32 * aspect)
+  const signWidth = Math.min(5.64 + extraWidth * .48, 5.14 * aspect)
   const lampScale = THREE.MathUtils.lerp(Math.min(.62, aspect * .81), 1, THREE.MathUtils.smoothstep(aspect, 1.57, 1.76))
   return (
     <>
       <hemisphereLight intensity={1.45} color="#fff5ee" groundColor="#ba9979" />
+      {/* Fit the shadow depth range to the room. */}
       <directionalLight position={[-4,6,3]} intensity={2.05} color="#fff0dd"
         castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.00025}
-        shadow-camera-left={-6} shadow-camera-right={6}
+        onUpdate={light => light.shadow.camera.updateProjectionMatrix()}
+        shadow-camera-far={22} shadow-camera-left={-6} shadow-camera-right={6}
         shadow-camera-bottom={-5} shadow-camera-top={5} />
       <mesh position={[0,3.5,-2.4]}>
         <planeGeometry args={[32,8]} />
         <meshBasicMaterial map={wall} toneMapped={false} />
       </mesh>
-      <mesh position={[signOffset,2.38,-2.38]}>
-        <planeGeometry args={[signWidth, signWidth/4]} />
-        <meshBasicMaterial map={sign} transparent toneMapped={false} />
-      </mesh>
+      <group position={[signOffset, 2.38 + signWidth / 38, -2.395]}>
+        <Nameplate width={signWidth * .94} />
+      </group>
       <Bench />
       <group position={[lampX,.025,-1.28]} scale={lampScale}>
         <Lamp />
@@ -267,6 +241,7 @@ export default function Workbench() {
         <DeskCamera />
         <Room />
       </Canvas>
+      <PortfolioMenu />
     </main>
   )
 }
