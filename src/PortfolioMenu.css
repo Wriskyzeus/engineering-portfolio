@@ -1,0 +1,209 @@
+/* Only the glass itself intercepts clicks. There is no full-screen overlay. */
+.th-dock {
+  --edge: clamp(16px, 2.5vw, 60px);
+  --width: clamp(194px, 17vw, 310px);
+  --top: 48%;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.th-stack {
+  position: absolute;
+  top: var(--top);
+  right: var(--edge);
+  transform: translateY(-50%);
+  width: var(--width);
+}
+.th-stack[inert] { visibility: hidden; transition: visibility 0s .28s }
+.th-stack .th-glass {
+  transform-origin: top right;
+  transition: opacity .18s, transform .28s cubic-bezier(.22,.75,.25,1);
+}
+.th-stack:not([inert]) .th-glass:nth-child(2) { transition-delay: .05s }
+.th-stack:not([inert]) .th-glass:nth-child(3) { transition-delay: .10s }
+.th-stack[inert] .th-glass {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-24px) scaleY(.86);
+}
+.th-menu {
+  --row: clamp(34px, 4.85dvh, 56px);
+  --pad: clamp(8px, 1.4dvh, 17px);
+  display: grid;
+  gap: clamp(12px, 2.35dvh, 28px);
+  font: 500 clamp(15px, min(1.32vw, 2.42dvh), 23px)/1.2 system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+.th-glass {
+  background: linear-gradient(142deg, #ffffff1c, #ffffff03 48%, #ffffff0c), #1617199e;
+  backdrop-filter: blur(22px) saturate(115%);
+  border: 1px solid #ffffff52;
+  box-shadow: inset 0 1px 1px #ffffff30, inset 0 -2px 10px #ffffff08, 0 10px 25px #0003;
+  color: #fffdf8;
+  border-radius: clamp(18px, 1.6vw, 30px);
+}
+.th-menu .th-glass { pointer-events: auto; padding: var(--pad); position: relative }
+.th-mark {
+  height: var(--row);
+  padding-left: .65em;
+  font: bold 1.45em/1.1 Arial, sans-serif;
+  letter-spacing: -.17em;
+}
+.th-mark span { display: inline-block; transform: translateY(.19em) }
+.th-menu h2 {
+  display: flex;
+  align-items: center;
+  padding-left: 1em;
+  height: calc(.8 * var(--row));
+  font-size: .72em;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  color: #ede9e2;
+}
+.th-menu button, .th-toggle, .th-popup button { cursor: pointer }
+.th-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  gap: .8em;
+  width: 100%;
+  padding-inline: .75em;
+  border-radius: 999px;
+  transition: color .18s ease, transform .2s ease;
+}
+.th-row svg { width: 1.11em; height: 1.11em; flex-shrink: 0 }
+.th-row:active { transform: scale(.97) }
+.th-menu :focus-visible, .th-popup :focus-visible, .th-toggle:focus-visible {
+  outline: 2px solid #ffd597;
+  outline-offset: 1px;
+}
+.th-row[aria-current="page"], .th-row[aria-current="true"] {
+  background: linear-gradient(110deg, #eba23c36, #b270242b);
+  box-shadow: inset 0 0 0 1px #ffc264a6, inset 0 0 12px #fbb6541a, 0 0 14px #ffab3726;
+}
+.th-home span { width: .52em; height: .52em; margin-inline: .29em; background: #ffb320; border-radius: 50%; box-shadow: 0 0 9px #ffc56090 }
+.th-cv {
+  border: 1px solid #fff8;
+  background: #ffffff1f;
+  border-radius: .65em;
+  margin-bottom: .4em;
+}
+.th-row:not(.th-home) span { margin-left: auto; color: #fffadeca }
+.th-row span svg, .th-details a svg { width: .9em; height: .9em; display: inline-block; vertical-align: -.05em }
+.th-all { font-size: .93em }
+.th-pointer {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  height: var(--row);
+  top: 0;
+  transform: translateY(var(--highlight, 0px));
+  opacity: 0;
+  pointer-events: none;
+  background: #ffe6ba1c;
+  border-radius: 999px;
+  transition: transform .22s ease-out, opacity .14s;
+}
+.th-glass:has(.th-row:not(.th-home):hover) .th-pointer { opacity: 1 }
+.th-row:hover, .th-details a:hover, .th-details button:hover { color: #ffda9e }
+
+/* Keep the controls on the same right edge at every size. */
+.th-toggle {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 19px;
+  pointer-events: auto;
+  border-radius: 99px;
+  background-color: #17191ddb;
+}
+.th-toggle:hover, .th-collapse:hover, .th-close:hover { color: #ffda9e; background-color: #343334 }
+.th-collapse, .th-close {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.th-collapse {
+  top: var(--pad);
+  right: var(--pad);
+  height: var(--row);
+  width: var(--row);
+  color: #fffc;
+}
+.th-collapse svg { width: 18px }
+.th-close { top: 12px; right: 14px; width: 42px; height: 42px; background: #ffffff10 }
+.th-popup {
+  position: absolute;
+  top: 31dvh;
+  right: calc(var(--edge) + var(--width) + 16px);
+  width: min(410px, 40vw);
+  max-height: 65dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 22px;
+  color: white;
+  pointer-events: auto;
+  outline: none;
+}
+.th-popup .th-glass { background-color: #181b20ec; box-shadow: inset 0 1px 1px #ffffff26 }
+
+/* Use less horizontal room on a 16:10 laptop. On squarer displays the
+   panels start below the wall lettering, without moving the 3D scene. */
+@media (max-aspect-ratio: 17/10) {
+  .th-dock { --edge: 1.25vw; --width: clamp(182px, 15.8vw, 295px) }
+  .th-menu { font-size: clamp(14px, 1.23vw, 22px); --pad: min(1.2dvh, 12px) }
+}
+@media (max-height: 640px) {
+  .th-dock { --top: 50% }
+  .th-menu { --row: 5.55dvh; --pad: 1.1dvh; gap: 1.8dvh; font-size: 14px }
+}
+@media (max-aspect-ratio: 159/100), (max-width: 1179px) and (max-aspect-ratio: 17/10) {
+  .th-dock { --top: 64%; --edge: 2vw; --width: clamp(190px, 18vw, 310px) }
+  .th-menu { --row: min(4.1dvh, 55px); --pad: min(.82dvh, 12px); gap: min(1.42dvh, 22px) }
+}
+.th-compact {
+  --edge: max(12px, env(safe-area-inset-right));
+  --width: min(254px, calc(100vw - 2 * var(--edge)));
+  --top: max(12px, env(safe-area-inset-top));
+}
+.th-compact .th-stack, .th-compact .th-popup {
+  top: var(--top);
+  right: var(--edge);
+  transform: none;
+  max-height: calc(100dvh - var(--top) - max(12px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.th-compact .th-stack[inert] { pointer-events: none }
+.th-compact .th-popup { width: min(390px, calc(100vw - 2 * var(--edge))) }
+.th-compact .th-menu { --row: clamp(44px, 5.8dvh, 50px); --pad: 9px; gap: 10px; font-size: 16px }
+.th-compact .th-glass { background-color: #191b1de0 }
+.th-details { padding: clamp(20px, 4vw, 36px); line-height: 1.55 }
+.th-details small { display: block; margin-right: 40px; font-size: .86rem; color: #ffc670 }
+.th-details h2 { font-size: clamp(1.8rem, 4vw, 2.35rem); line-height: 1.15; margin: 12px 0 22px; font-weight: 600; letter-spacing: -.035em }
+.th-details p, .th-details dd, .th-project span { color: #e2e2df; margin-bottom: 1em }
+.th-details dt, .th-project strong { font-weight: 600 }
+.th-details a { color: #ffcf89; text-decoration: underline; text-underline-offset: 4px }
+.th-details footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid #fff3; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .92rem }
+.th-details footer button { min-height: 40px }
+.th-project { display: block; text-align: left; width: 100%; margin: 15px 0 }
+.th-project span { display: block; font-size: .95rem; margin-top: 4px }
+@media (prefers-reduced-motion: no-preference) {
+  .th-popup { animation: th-arrive .23s ease-out }
+  @keyframes th-arrive { from { opacity: 0; transform: translateY(-12px) } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-row, .th-pointer, .th-stack[inert], .th-stack .th-glass { transition: none }
+  .th-row:active { transform: none }
+}
