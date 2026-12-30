@@ -139,8 +139,8 @@ function buildLine(small: boolean) {
   for (let i = 0; i < position.count; i++) {
     const z = position.getZ(i) + bevel
     const y = position.getY(i)
-    // Oblique edges reveal the top and side even from the centre of the desk.
-    position.setXYZ(i, position.getX(i) + z * .18, y - z * .39, z)
+    // The backs sit at z=0. The faces project straight out from the wall.
+    position.setZ(i, z)
     tint.lerpColors(gold, cream, THREE.MathUtils.smoothstep(z, small ? 0 : 6, depth + bevel))
     tint.multiplyScalar((.81 + .004 * y) * (.68 + .32 * Math.min(1,z / (small ? 6 : 14))))
     tint.toArray(colors, i * 3)
@@ -160,9 +160,11 @@ function SignLine({ width, small = false }: { width: number; small?: boolean }) 
     line.shadow.dispose()
   }, [line])
   const shadowWidth = line.width * 1.12
+  // Lift just the solid letters. Keep the soft shadow on the wall.
+  const gap = small ? 12 : 14
   return (
     <group scale={width / line.width}>
-      <mesh geometry={line.geometry} castShadow>
+      <mesh geometry={line.geometry} position={[0, 0, gap]} castShadow>
         <meshStandardMaterial vertexColors roughness={.4} metalness={.04} />
       </mesh>
       <mesh position={[0, small ? 35 : 50, -.3]}>
@@ -176,7 +178,7 @@ function SignLine({ width, small = false }: { width: number; small?: boolean }) 
 export default function Nameplate({ width }: { width: number }) {
   return <>
     <SignLine width={width} />
-    <group position={[width * .006, -width * .054, 0]}>
+    <group position={[0, -width * .054, 0]}>
       <SignLine width={width * .94} small />
     </group>
   </>

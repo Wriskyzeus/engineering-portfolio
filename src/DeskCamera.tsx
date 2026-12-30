@@ -2,18 +2,20 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils } from 'three'
 
-// Set the default view once. The camera always looks at a point above the mat.
-const height = 3.1
-const distance = 8.2
-const focusHeight = height - distance * Math.tan(.247)
+// Keep the camera level. A longer lens lets us see the desktop and the
+// top surfaces of the letters without making the wall converge overhead.
+const height = 5.35
+const distance = 13.8
+const wallZ = -2.4
+const deskLine = .565 // fraction of the viewport down to the back of the desk
 export const initialView = {
   position: [0, height, distance] as [number, number, number],
-  fov: 32, near: .1, far: 40,
+  fov: 21, near: .1, far: 40,
 }
 
 // Travel in scene units from the centre to each edge of the preview.
-const horizontal = .38
-const vertical = .14
+const horizontal = .56
+const vertical = .21
 const response = 6
 
 export function DeskCamera() {
@@ -76,7 +78,16 @@ export function DeskCamera() {
       // With frameloop="demand", stop requesting frames once the camera settles.
       invalidate()
     }
-    camera.lookAt(0, focusHeight, 0)
+    if (!('isPerspectiveCamera' in camera) || !size.width || !size.height) return
+
+    // Shift the lens instead of tilting or turning the camera. The desk centre
+    // stays fixed as the eye moves, so closer objects move more than the wall.
+    camera.rotation.set(0, 0, 0)
+    const focalPx = size.height / (2 * Math.tan(MathUtils.degToRad(camera.fov) / 2))
+    const framing = (.5 - deskLine) * size.height + height * focalPx / (distance - wallZ)
+    const shiftX = -pos.x * focalPx / distance
+    const shiftY = framing + (pos.y - height) * focalPx / distance
+    camera.setViewOffset(size.width, size.height, shiftX, shiftY, size.width, size.height)
   })
   return null
 }
