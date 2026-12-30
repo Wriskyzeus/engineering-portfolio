@@ -49,7 +49,6 @@ const paths = {
   resume: 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',
   external: 'M5 19 19 5M6 5h13v13',
   download: 'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
-  menu: 'M3 6h18M3 12h18M3 18h18',
   collapse: 'M5 15l7-7 7 7',
   close: 'M6 6l12 12M6 18 18 6',
 }
@@ -63,21 +62,26 @@ function Icon({ id }: { id: keyof typeof paths | 'atom' }) {
   </svg>
 }
 
-function Menu({ select, page, collapse }: {
+function Menu({ select, page, expanded }: {
   select: (page: Page) => void
   page: Page
-  collapse: () => void
+  expanded: boolean
 }) {
-  return <nav id="th-navigation" className="th-menu" aria-label="Portfolio" onPointerOver={event => {
-    const row = (event.target as Element).closest<HTMLElement>('.th-row')
-    if (row) row.parentElement?.style.setProperty('--highlight', row.offsetTop + 'px')
-  }}>
+  return <nav id="th-navigation" className="th-menu" aria-label="Portfolio" inert={!expanded}
+    onPointerMove={event => {
+      if (event.pointerType === 'touch') return
+      const row = (event.target as Element).closest<HTMLElement>('.th-row')
+      const panel = row?.parentElement
+      if (!panel || !row) return
+      // Move the existing highlight without re-rendering the menu on every frame.
+      const x = event.clientX - panel.getBoundingClientRect().left - row.offsetLeft
+      const y = row.offsetTop + 'px'
+      panel.style.setProperty('--light', x + 'px')
+      if (panel.style.getPropertyValue('--highlight') !== y) panel.style.setProperty('--highlight', y)
+    }}>
     <div className="th-glass">
       <span className="th-pointer" aria-hidden="true"/>
       <div className="th-mark" aria-label="Toufic Haddad">T<span>H</span></div>
-      <button className="th-collapse" aria-label="Collapse menu" title="Collapse menu" onClick={collapse}>
-        <Icon id="collapse"/>
-      </button>
       <button className="th-row th-home" aria-current={!page ? 'page' : undefined} onClick={() => select(null)}>
         <span aria-hidden="true" />Workbench
       </button>
@@ -186,7 +190,7 @@ export default function PortfolioMenu() {
       setOpen(true)
       requestAnimationFrame(() => {
         const row = lastRow.current ?? dock.current?.querySelector<HTMLElement>('.th-home')
-        row?.focus()
+        row?.focus({ preventScroll: !page })
       })
       return
     }
@@ -218,15 +222,18 @@ export default function PortfolioMenu() {
   }, [compact, open, page])
 
   return <div ref={dock} className={compact ? 'th-dock th-compact' : 'th-dock'}>
-    {!open && !page && <button ref={trigger} className="th-toggle th-glass" aria-expanded={false}
-      aria-controls="th-navigation" onClick={() => select('menu')}>
-      <Icon id="menu"/>Menu
-    </button>}
-    <div className="th-stack" inert={!showMenu} onClickCapture={event => {
-      const row = (event.target as Element).closest<HTMLElement>('.th-row')
-      if (row) lastRow.current = row
-    }}>
-      <Menu select={select} page={page} collapse={collapse}/>
+    <div className="th-stack" data-folded={!showMenu} inert={compact && !!page}
+      onClickCapture={event => {
+        const row = (event.target as Element).closest<HTMLElement>('.th-row')
+        if (row) lastRow.current = row
+      }}>
+      <button ref={trigger} className="th-toggle" aria-expanded={showMenu}
+        aria-label={showMenu ? 'Collapse menu' : 'Menu'} aria-controls="th-navigation"
+        onClick={() => showMenu ? collapse() : select('menu')}>
+        <span aria-hidden="true">Menu</span>
+        <Icon id="collapse"/>
+      </button>
+      <Menu select={select} page={page} expanded={showMenu}/>
     </div>
     {page && <section key={page} ref={details} tabIndex={-1} className="th-popup" aria-labelledby="th-title">
       <button className="th-close" aria-label="Close" onClick={() => select('menu')}><Icon id="close"/></button>

@@ -2,7 +2,10 @@
 .th-dock {
   --edge: clamp(16px, 2.5vw, 60px);
   --width: clamp(194px, 17vw, 310px);
-  --top: 48%;
+  --top: 48dvh;
+  --glide: cubic-bezier(.22,.8,.23,1);
+  --lift: cubic-bezier(.22,1.35,.38,1);
+  --pill: 112px;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -13,28 +16,22 @@
   right: var(--edge);
   transform: translateY(-50%);
   width: var(--width);
-}
-.th-stack[inert] { visibility: hidden; transition: visibility 0s .28s }
-.th-stack .th-glass {
-  transform-origin: top right;
-  transition: opacity .18s, transform .28s cubic-bezier(.22,.75,.25,1);
-}
-.th-stack:not([inert]) .th-glass:nth-child(2) { transition-delay: .05s }
-.th-stack:not([inert]) .th-glass:nth-child(3) { transition-delay: .10s }
-.th-stack[inert] .th-glass {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-24px) scaleY(.86);
-}
-.th-menu {
   --row: clamp(34px, 4.85dvh, 56px);
   --pad: clamp(8px, 1.4dvh, 17px);
+  transition: transform .48s var(--glide);
+}
+.th-dock:not(.th-compact) .th-stack[data-folded="true"] {
+  transform: translateY(calc(16px - var(--top)));
+  transition-delay: .1s;
+}
+.th-stack[inert] { visibility: hidden }
+.th-menu {
   display: grid;
   gap: clamp(12px, 2.35dvh, 28px);
   font: 500 clamp(15px, min(1.32vw, 2.42dvh), 23px)/1.2 system-ui, sans-serif;
   letter-spacing: -.015em;
 }
-.th-glass {
+.th-popup .th-glass, .th-menu .th-glass::before {
   background: linear-gradient(142deg, #ffffff1c, #ffffff03 48%, #ffffff0c), #1617199e;
   backdrop-filter: blur(22px) saturate(115%);
   border: 1px solid #ffffff52;
@@ -42,7 +39,61 @@
   color: #fffdf8;
   border-radius: clamp(18px, 1.6vw, 30px);
 }
-.th-menu .th-glass { pointer-events: auto; padding: var(--pad); position: relative }
+/* Only the glass changes size. The lettering stays at its natural scale. */
+.th-menu .th-glass {
+  pointer-events: auto;
+  padding: calc(var(--pad) + 1px);
+  position: relative;
+  isolation: isolate;
+  color: #fffdf8;
+}
+.th-menu .th-glass::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.th-menu .th-glass:first-child::before {
+  transition: width .42s var(--glide), height .48s var(--glide), border-radius .4s,
+    background-color .3s, border-color .3s, box-shadow .3s;
+}
+/* After folding, keep only the button's glass backing visible. */
+.th-menu[inert] { visibility: hidden; transition: visibility 0s .41s }
+.th-stack:not([inert]) .th-menu[inert] .th-glass:first-child::before { visibility: visible }
+.th-menu[inert] .th-glass { pointer-events: none }
+.th-menu[inert] .th-glass:first-child::before {
+  width: var(--pill);
+  height: 46px;
+  border-radius: 23px;
+  background-color: #17191ddc;
+  transition-delay: .14s, .11s, .12s, 0s, 0s, 0s;
+}
+.th-menu .th-glass:nth-child(n+2) {
+  transform-origin: top right;
+  transition: transform .46s var(--glide) var(--delay), opacity .27s ease var(--delay);
+}
+.th-menu .th-glass:nth-child(2) { --delay: .12s }
+.th-menu .th-glass:nth-child(3) { --delay: .2s }
+.th-menu[inert] .th-glass:nth-child(n+2) {
+  opacity: 0;
+  transform: translateY(-45%) scale(.86,.46);
+  transition: transform .32s ease-in, opacity .24s;
+}
+.th-menu[inert] .th-glass:nth-child(2) { transition-delay: .07s }
+.th-menu .th-mark, .th-menu h2, .th-row {
+  transition: opacity .25s ease calc(var(--delay, 0s) + .09s),
+    translate .36s var(--glide) calc(var(--delay, 0s) + .09s), color .25s, transform .34s var(--lift);
+}
+.th-menu[inert] :is(.th-mark,h2,.th-row) {
+  opacity: 0;
+  translate: 0 -9px;
+  transition: opacity .13s, translate .19s;
+}
+
 .th-mark {
   height: var(--row);
   padding-left: .65em;
@@ -71,7 +122,6 @@
   width: 100%;
   padding-inline: .75em;
   border-radius: 999px;
-  transition: color .18s ease, transform .2s ease;
 }
 .th-row svg { width: 1.11em; height: 1.11em; flex-shrink: 0 }
 .th-row:active { transform: scale(.97) }
@@ -95,51 +145,98 @@
 .th-all { font-size: .93em }
 .th-pointer {
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
+  left: calc(var(--pad) + 1px);
+  right: calc(var(--pad) + 1px);
   height: var(--row);
   top: 0;
-  transform: translateY(var(--highlight, 0px));
+  overflow: hidden;
+  transform: translateY(var(--highlight, 0px)) scale(.92,.75);
   opacity: 0;
   pointer-events: none;
-  background: #ffe6ba1c;
+  background: linear-gradient(110deg, #ffc6791f, #fffaf40d);
+  box-shadow: inset 0 0 0 1px #ffdda12b, 0 0 16px #ffb03d10;
   border-radius: 999px;
-  transition: transform .22s ease-out, opacity .14s;
+  transition: opacity .24s, transform .34s var(--lift);
 }
-.th-glass:has(.th-row:not(.th-home):hover) .th-pointer { opacity: 1 }
-.th-row:hover, .th-details a:hover, .th-details button:hover { color: #ffda9e }
-
-/* Keep the controls on the same right edge at every size. */
-.th-toggle {
+.th-pointer::after {
+  content: "";
   position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  right: var(--edge);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 19px;
-  pointer-events: auto;
-  border-radius: 99px;
-  background-color: #17191ddb;
+  inset: 0 auto 0 -60px;
+  width: 120px;
+  background: radial-gradient(ellipse, #ffd1943d, transparent 72%);
+  transform: translateX(var(--light, 0px));
+  transition: transform .24s var(--glide);
 }
-.th-toggle:hover, .th-collapse:hover, .th-close:hover { color: #ffda9e; background-color: #343334 }
-.th-collapse, .th-close {
+.th-details a, .th-details button { transition: color .25s }
+.th-details a:hover, .th-details button:hover { color: #ffda9e }
+
+/* The same chevron stays in place while the label fades away. */
+.th-toggle, .th-close {
   position: absolute;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border-radius: 99px;
+  color: #fffdf8;
+  transition: color .25s;
 }
-.th-collapse {
+.th-toggle {
+  top: 0;
+  right: 0;
+  width: var(--pill);
+  height: 46px;
+  pointer-events: auto;
+  padding-right: 17px;
+  transition: width .4s var(--glide), height .4s, top .4s, right .4s, padding .4s, color .25s;
+}
+.th-toggle[aria-expanded="true"] {
   top: var(--pad);
   right: var(--pad);
   height: var(--row);
   width: var(--row);
+  padding-right: calc((var(--row) - 18px) / 2);
   color: #fffc;
 }
-.th-collapse svg { width: 18px }
-.th-close { top: 12px; right: 14px; width: 42px; height: 42px; background: #ffffff10 }
+.th-toggle span {
+  pointer-events: none;
+  position: absolute;
+  right: 47px;
+  transition: opacity .21s .31s, translate .25s .24s;
+}
+.th-toggle[aria-expanded="true"] span { opacity: 0; translate: 8px 0; transition-delay: 0s; transition-duration: .1s }
+.th-toggle svg, .th-close svg {
+  flex-shrink: 0;
+  width: 18px;
+  transition: rotate .48s var(--glide), transform .38s var(--lift);
+}
+.th-toggle[aria-expanded="false"] svg { rotate: 180deg }
+.th-close { top: 12px; right: 14px; width: 42px; height: 42px; justify-content: center }
+.th-toggle::before, .th-close::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #ffc47438, #ffbb5514 48%, transparent 72%);
+  opacity: 0;
+  transform: scale(.42);
+  transition: opacity .27s, transform .42s var(--lift);
+}
+@media (hover: hover) {
+  .th-menu:not([inert]) .th-glass:has(.th-row:hover) .th-pointer {
+    opacity: 1;
+    transform: translateY(var(--highlight, 0px));
+  }
+  .th-row:hover, .th-toggle:hover, .th-close:hover { color: #ffda9e }
+  .th-row:hover { transform: translateX(2px) }
+  .th-toggle:hover::before, .th-close:hover::before { opacity: 1; transform: scale(1) }
+  .th-toggle:hover svg, .th-close:hover svg { transform: scale(1.14) }
+  .th-toggle[aria-expanded="false"]:hover + .th-menu .th-glass:first-child::before {
+    border-color: #ffd092aa;
+    box-shadow: inset 0 0 12px #ffbe571f, 0 0 18px #ffb95726;
+  }
+}
+.th-toggle:active svg, .th-close:active svg { transform: scale(.9) }
 .th-popup {
   position: absolute;
   top: 31dvh;
@@ -160,15 +257,18 @@
    panels start below the wall lettering, without moving the 3D scene. */
 @media (max-aspect-ratio: 17/10) {
   .th-dock { --edge: 1.25vw; --width: clamp(182px, 15.8vw, 295px) }
-  .th-menu { font-size: clamp(14px, 1.23vw, 22px); --pad: min(1.2dvh, 12px) }
+  .th-stack { --pad: min(1.2dvh, 12px) }
+  .th-menu { font-size: clamp(14px, 1.23vw, 22px) }
 }
 @media (max-height: 640px) {
   .th-dock { --top: 50% }
-  .th-menu { --row: 5.55dvh; --pad: 1.1dvh; gap: 1.8dvh; font-size: 14px }
+  .th-stack { --row: 5.55dvh; --pad: 1.1dvh }
+  .th-menu { gap: 1.8dvh; font-size: 14px }
 }
 @media (max-aspect-ratio: 159/100), (max-width: 1179px) and (max-aspect-ratio: 17/10) {
-  .th-dock { --top: 64%; --edge: 2vw; --width: clamp(190px, 18vw, 310px) }
-  .th-menu { --row: min(4.1dvh, 55px); --pad: min(.82dvh, 12px); gap: min(1.42dvh, 22px) }
+  .th-dock { --top: 64dvh; --edge: 2vw; --width: clamp(190px, 18vw, 310px) }
+  .th-stack { --row: min(4.1dvh, 55px); --pad: min(.82dvh, 12px) }
+  .th-menu { gap: min(1.42dvh, 22px) }
 }
 .th-compact {
   --edge: max(12px, env(safe-area-inset-right));
@@ -185,10 +285,11 @@
   scrollbar-width: thin;
   pointer-events: auto;
 }
-.th-compact .th-stack[inert] { pointer-events: none }
+.th-compact .th-stack[data-folded="true"] { pointer-events: none; overflow: clip }
 .th-compact .th-popup { width: min(390px, calc(100vw - 2 * var(--edge))) }
-.th-compact .th-menu { --row: clamp(44px, 5.8dvh, 50px); --pad: 9px; gap: 10px; font-size: 16px }
-.th-compact .th-glass { background-color: #191b1de0 }
+.th-compact .th-stack { --row: clamp(44px, 5.8dvh, 50px); --pad: 9px }
+.th-compact .th-menu { gap: 10px; font-size: 16px }
+.th-compact .th-menu .th-glass::before { background-color: #191b1de0 }
 .th-details { padding: clamp(20px, 4vw, 36px); line-height: 1.55 }
 .th-details small { display: block; margin-right: 40px; font-size: .86rem; color: #ffc670 }
 .th-details h2 { font-size: clamp(1.8rem, 4vw, 2.35rem); line-height: 1.15; margin: 12px 0 22px; font-weight: 600; letter-spacing: -.035em }
@@ -204,6 +305,6 @@
   @keyframes th-arrive { from { opacity: 0; transform: translateY(-12px) } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .th-row, .th-pointer, .th-stack[inert], .th-stack .th-glass { transition: none }
-  .th-row:active { transform: none }
+  .th-dock *, .th-dock *::before, .th-dock *::after { transition: none !important }
+  .th-row:hover, .th-row:active, .th-toggle:hover svg, .th-close:hover svg { transform: none }
 }
