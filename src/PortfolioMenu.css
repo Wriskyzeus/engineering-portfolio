@@ -308,3 +308,5 @@
   .th-dock *, .th-dock *::before, .th-dock *::after { transition: none !important }
   .th-row:hover, .th-row:active, .th-toggle:hover svg, .th-close:hover svg { transform: none }
 }
+.th-browse { width:100%; text-align:left; text-transform:inherit; letter-spacing:inherit; padding-block:.4em }
+.th-browse:hover { color:#ffd597 }

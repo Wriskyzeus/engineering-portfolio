@@ -1,32 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import './PortfolioMenu.css'
+import './Sections.css'
+import rover from './rover.webp'
+import cards from './cards.webp'
+import atom from './atom.webp'
+import book from './book.webp'
+import laptop from './laptop.webp'
 
-// Point resume at a PDF in public/ once the document is ready for publication.
-const links: { github: string; linkedin: string; resume?: string } = {
-  github: 'https://github.com/Wriskyzeus',
-  linkedin: 'https://www.linkedin.com/in/toufic-haddad-201681428/',
-}
 
-const projects = [
-  {
-    id: 'rover', name: 'SEEKR', status: 'In development · Robotics',
-    summary: 'A two-wheel robot designed to find a selected object inside a taped boundary.',
-    detail: 'I’m working on the ESP32 side of the design. It handles wheel speed, encoder feedback and boundary detection. The Raspberry Pi handles the camera and search decisions. The hardware still needs bench testing.',
-    repo: 'SEEKR',
-  },
-  {
-    id: 'cards', name: 'Poker Bot', status: 'November 2026 · 4th of 24 teams',
-    summary: 'UO-Monte is a Python poker agent built for the IEEE uOttawa × LARUS hackathon.',
-    detail: 'Our bot had two seconds to choose each move. I built and iterated on the decision logic while my teammate tested it against other strategies. We used Monte Carlo simulation to estimate how often a hand would win.',
-    repo: 'poker-bot-hackathon',
-  },
-  {
-    id: 'atom', name: 'IBM Quantum', status: 'Qiskit Fall Fest 2026 · uOttawa',
-    summary: 'Our team investigated how to reduce measurement errors on an IBM quantum processor.',
-    detail: 'We simulated a 12-spin system. Across three hardware runs, exponential zero-noise extrapolation reduced the mean absolute error by a factor of 3.8 to 5.0 in this experiment.',
-    repo: 'Qiskit-Fall-Fest-2026-uOttawa-UO-Qubit',
-  },
-] as const
+import { links, projects, neighbour, type Controls, type ProjectId } from './projects'
 
 const sections = {
   about: 'About me', time: 'Timeline', medal: 'Certifications', all: 'All projects',
@@ -62,7 +44,8 @@ function Icon({ id }: { id: keyof typeof paths | 'atom' }) {
   </svg>
 }
 
-function Menu({ select, page, expanded }: {
+function Menu({ select, page, expanded, ready }: {
+  ready: boolean
   select: (page: Page) => void
   page: Page
   expanded: boolean
@@ -90,7 +73,7 @@ function Menu({ select, page, expanded }: {
     </div>
     <div className="th-glass">
       <span className="th-pointer" aria-hidden="true"/>
-      <h2>Projects</h2>
+      <h2><button className="th-browse" onClick={() => select(ready ? 'rover' : 'all')}>Projects</button></h2>
       {projects.map(p => <button key={p.id} className="th-row" aria-current={page === p.id} onClick={() => select(p.id)}>
         <Icon id={p.id}/>{p.name}
       </button>)}
@@ -110,55 +93,130 @@ function Menu({ select, page, expanded }: {
   </nav>
 }
 
+const guide = {
+  atom: { date:'Fall 2026', topic:'Quantum computing', art:atom, tools:['Qiskit','Python'], event:'Qiskit Fall Fest', note:'Investigated ways to reduce measurement errors on an IBM quantum processor.' },
+  cards: { date:'Nov 21, 2026', topic:'Game strategy', art:cards, tools:['Python','Monte Carlo'], event:'Poker Bot Hackathon', note:'Placed fourth out of 24 teams at the IEEE uOttawa × LARUS hackathon.' },
+  rover: { date:'Ongoing', topic:'Robotics', art:rover, tools:['ESP32','Raspberry Pi'], event:'SEEKR', note:'Developing motor control, encoder feedback and boundary sensing for a search robot.' },
+}
+// Keep the carousel independent from the chronological order of the index.
+const ordered = (['atom','cards','rover'] as const).map(id=>projects.find(p=>p.id===id)!)
+const topics = {
+  Engineering: 'I’m interested in embedded systems, especially how a robot senses its surroundings and decides when to stop.',
+  Basketball: 'Outside the lab, I spend time on the basketball court.',
+  Tutoring: 'I also enjoy tutoring and helping other students work through problems.',
+}
 function Details({ page, select }: { page: Section; select: (page: Page) => void }) {
-  const project = projects.find(p => p.id === page)
+  const [newest,setNewest]=useState(false)
+  const [interest,setInterest]=useState<keyof typeof topics>('Engineering')
+  const project = projects.find(p=>p.id===page)
   const title = page in sections ? sections[page as keyof typeof sections] : project?.name
-  return <article className="th-details th-glass">
-    <small>{project?.status ?? 'Toufic Haddad'}</small>
-    <h2 id="th-title">{title}</h2>
-    {project && <>
-      <p>{project.summary}</p><p>{project.detail}</p>
-      <a href={links.github + '/' + project.repo} target="_blank" rel="noopener noreferrer">View repository <Icon id="external"/></a>
+  const entries = newest ? [...ordered].reverse() : ordered
+  const sortable=page==='all'||page==='time'
+  const separate=page==='about'||page==='mail'
+  return <article className="folio-page">
+    <header className="folio-head">
+      <button className="folio-return" onClick={()=>select(null)}>← Workbench</button>
+      <div>
+        <h2 id="th-title">{title}</h2>
+        {sortable && <button className="folio-sort" onClick={()=>setNewest(!newest)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17V3m-4 4 4-4 4 4m5-4v14m-4-4 4 4 4-4"/></svg>
+          {newest?'Newest first':'Oldest first'}
+        </button>}
+      </div>
+    </header>
+    {page==='all' && <div className="folio-list">
+      {entries.map(p=>{
+        const d=guide[p.id]
+        return <button key={p.id} className="folio-tile" data-id={p.id} onClick={()=>select(p.id)}>
+          <span className="folio-art"><img src={d.art} alt=""/></span>
+          <span className="folio-body">
+            <span className="folio-date">{d.date}</span>
+            <strong>{p.name}</strong>
+            <span className="folio-text">{p.summary}</span>
+            <span className="folio-tags">{d.tools.map(t=><span key={t}>{t}</span>)}</span>
+            <span className="folio-more">Explore project <span>→</span></span>
+          </span>
+        </button>
+      })}
+    </div>}
+    {page==='time' && <ol className="folio-track">
+      {entries.map(({id})=>{
+        const d=guide[id]
+        return <li key={id}>
+          <span className="folio-date">{d.date}</span>
+          <button onClick={()=>select(id)}>
+            <img src={d.art} alt=""/>
+            <span><strong>{d.event}</strong><span className="folio-text">{d.note}</span></span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </li>
+      })}
+    </ol>}
+    {page==='medal' && <>
+      <div className="folio-awards">
+        {(['Qiskit Fall Fest 2026','Onshape CAD'] as const).map((name,i)=>
+          <section key={name}>
+            <span className="folio-seal"><Icon id={i?'medal':'atom'}/></span>
+            <div><small className="folio-date">{i?'Workshop badge':'Participation certificate'}</small>
+            <strong>{name}</strong><span className="folio-text">{i?'CEED · University of Ottawa':'University of Ottawa'}</span></div>
+          </section>)}
+      </div>
+      <h3>Workshops</h3>
+      <div className="folio-skills">{['Arduino','Soldering','3D scanning'].map(t=><span key={t}>{t}</span>)}</div>
     </>}
-    {page === 'all' && projects.map(p =>
-      <button className="th-project" key={p.id} onClick={() => select(p.id)}>
-        <strong>{p.name} →</strong><span>{p.summary}</span>
-      </button>)}
-    {page === 'about' && <>
-      <p>I study Electrical Engineering and Computer Technology at the University of Ottawa. I’m interested in embedded systems, especially how a robot senses its surroundings and decides when to stop.</p>
-      <p>Outside the lab, I enjoy playing basketball and tutoring.</p>
-    </>}
-    {page === 'time' && <dl>
-      <dt>In development</dt><dd>SEEKR · Embedded control and sensing</dd>
-      <dt>November 2026</dt><dd>IEEE uOttawa × LARUS Poker Bot Hackathon · Fourth place</dd>
-      <dt>Fall 2026</dt><dd>Qiskit Fall Fest · Quantum error mitigation</dd>
-    </dl>}
-    {page === 'medal' && <dl>
-      <dt>Participation certificate</dt><dd>Qiskit Fall Fest 2026 · University of Ottawa</dd>
-      <dt>CEED workshop badge</dt><dd>Onshape CAD</dd>
-      <dt>Additional workshops</dt><dd>Arduino, soldering and 3D scanning</dd>
-    </dl>}
-    {page === 'resume' && <>
-      <p>Electrical Engineering and Computer Technology · University of Ottawa</p>
-      <p>My projects span ESP32 motor control, Monte Carlo simulation in Python and quantum error mitigation with Qiskit.</p>
-      <a href={links.linkedin} target="_blank" rel="noopener noreferrer">Request my résumé on LinkedIn <Icon id="external"/></a>
-    </>}
-    {page === 'mail' && <>
-      <p>Interested in working together? Send me a message on LinkedIn about an internship or an engineering project.</p>
-      <a href={links.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon id="external"/></a>
-    </>}
-    <footer>
-      <button onClick={() => select(null)}>← Workbench</button>
-      {project && <button onClick={() => select('all')}>All projects →</button>}
-      <button onClick={() => select('menu')}>Menu</button>
-    </footer>
+    {separate && <div className="folio-profile">
+      <div>
+        {page==='about'?<>
+          <strong>Hi, I’m Toufic.</strong>
+          <p>I study Electrical Engineering and Computer Technology at the University of Ottawa.</p>
+          <div className="folio-switch">{(Object.keys(topics) as (keyof typeof topics)[]).map(k=>
+            <button key={k} aria-pressed={k===interest} onClick={()=>setInterest(k)}>{k}</button>)}</div>
+          <p aria-live="polite">{topics[interest]}</p>
+        </>:<>
+          <strong>Let’s connect.</strong>
+          <p>Have an internship or an engineering project in mind? Send me a message on LinkedIn.</p>
+          <div className="folio-links">
+            <a href={links.linkedin} target="_blank" rel="noopener noreferrer"><Icon id="linkedin"/>LinkedIn<Icon id="external"/></a>
+            <a href={links.github} target="_blank" rel="noopener noreferrer"><Icon id="github"/>GitHub<Icon id="external"/></a>
+          </div>
+        </>}
+      </div>
+      <figure>
+        {page==='about' && interest==='Basketball'?
+          <svg viewBox="0 0 120 120" aria-hidden="true" className="folio-ball">
+            <defs><radialGradient id="orange" cx=".28" cy=".24" r=".77"><stop stopColor="#ffb86a"/><stop offset=".64" stopColor="#c86625"/><stop offset="1" stopColor="#733816"/></radialGradient></defs>
+            <circle cx="60" cy="60" r="54" fill="url(#orange)"/>
+            <path d="M6 60H114M60 6V114M22 22Q73 60 22 98M98 22Q47 60 98 98" stroke="#332114" fill="none" strokeWidth="3" transform="rotate(30 60 60)"/>
+          </svg>
+        :<img src={page==='mail'?laptop:interest==='Tutoring'?book:rover} alt=""/>}
+      </figure>
+    </div>}
+    {project && <div className="folio-profile">
+      <div>
+        <span className="folio-date">{project.status}</span>
+        <p>{project.summary}</p><p>{project.detail}</p>
+        <div className="folio-links">
+          <a href={links.github+'/'+project.repo} target="_blank" rel="noopener noreferrer"><Icon id="github"/>Repository<Icon id="external"/></a>
+          <button onClick={()=>select('all')}>All projects →</button>
+        </div>
+      </div>
+      <figure><img src={guide[project.id].art} alt=""/></figure>
+    </div>}
+    {page==='resume' && <div className="folio-profile">
+      <div><strong>Toufic Haddad</strong><p>Electrical Engineering and Computer Technology · University of Ottawa</p>
+        <div className="folio-links"><a href={links.linkedin} target="_blank" rel="noopener noreferrer">Request my résumé on LinkedIn <Icon id="external"/></a></div>
+      </div><figure><img alt="" src={book}/></figure>
+    </div>}
   </article>
 }
 
 // The workbench stays interactive. Only small previews start with the menu folded.
 const compactLayout = window.matchMedia('(max-width: 959px), (max-height: 479px)')
 
-export default function PortfolioMenu() {
+export default function PortfolioMenu({ children }: { children: (controls: Controls) => ReactNode }) {
+  const [ready, setReady] = useState(false)
+  const [current, setCurrent] = useState<ProjectId | null>(null)
+  const active = ready ? current : null
   const [compact, setCompact] = useState(compactLayout.matches)
   const [open, setOpen] = useState(!compactLayout.matches)
   const [page, setPage] = useState<Section | null>(null)
@@ -183,7 +241,20 @@ export default function PortfolioMenu() {
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
   }
 
+  function choose(next: ProjectId | null) {
+    setCurrent(next)
+    setPage(null)
+    if (compact) setOpen(false)
+  }
+
   function select(next: Page) {
+    if (next === null) setCurrent(null)
+    // Keep the existing text details usable while the 3D scene loads.
+    const project = projects.find(p => p.id === next)
+    if (project && ready) {
+      choose(project.id)
+      return
+    }
     if (!next && compact) return collapse()
     if (!next || next === 'menu') {
       setPage(null)
@@ -202,15 +273,22 @@ export default function PortfolioMenu() {
   }, [page])
 
   useEffect(() => {
-    if (!open && !page) return
+    if (!open && !page && !active) return
     function outside(event: PointerEvent) {
       if (dock.current?.contains(event.target as Node)) return
       setPage(null)
       if (compact) setOpen(false)
     }
     function escape(event: KeyboardEvent) {
+      if (event.altKey || event.metaKey || event.ctrlKey) return
+      if (active && !page && !(compact && open) && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+        event.preventDefault()
+        choose(neighbour(active, event.key === 'ArrowLeft' ? -1 : 1))
+      }
       if (event.key !== 'Escape') return
-      if (page) select('menu')
+      if (page) closeDetails()
+      else if (compact && open) collapse()
+      else if (active) choose(null)
       else collapse()
     }
     document.addEventListener('pointerdown', outside)
@@ -219,9 +297,21 @@ export default function PortfolioMenu() {
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('keydown', escape)
     }
-  }, [compact, open, page])
+  }, [compact, open, page, active])
 
-  return <div ref={dock} className={compact ? 'th-dock th-compact' : 'th-dock'}>
+  function closeDetails() {
+    if (!active && !compact) return select('menu')
+    setPage(null)
+    if (compact) setOpen(false)
+    requestAnimationFrame(() => {
+      const view = document.querySelector<HTMLButtonElement>('.display-view')
+      ;(view ?? trigger.current)?.focus({ preventScroll: true })
+    })
+  }
+
+  return <>
+    {children({current: active, blocked: !!page || (compact && open), ready: setReady, choose, details: setPage})}
+    <div ref={dock} className={compact ? 'th-dock th-compact' : 'th-dock'}>
     <div className="th-stack" data-folded={!showMenu} inert={compact && !!page}
       onClickCapture={event => {
         const row = (event.target as Element).closest<HTMLElement>('.th-row')
@@ -233,11 +323,12 @@ export default function PortfolioMenu() {
         <span aria-hidden="true">Menu</span>
         <Icon id="collapse"/>
       </button>
-      <Menu select={select} page={page} expanded={showMenu}/>
+      <Menu ready={ready} select={select} page={page ?? active} expanded={showMenu}/>
     </div>
-    {page && <section key={page} ref={details} tabIndex={-1} className="th-popup" aria-labelledby="th-title">
-      <button className="th-close" aria-label="Close" onClick={() => select('menu')}><Icon id="close"/></button>
+    {page && <section key={page} ref={details} tabIndex={-1} className="th-popup folio" data-page={page} aria-labelledby="th-title">
+      <button className="th-close" aria-label="Close" onClick={closeDetails}><Icon id="close"/></button>
       <Details page={page} select={select}/>
     </section>}
   </div>
+  </>
 }

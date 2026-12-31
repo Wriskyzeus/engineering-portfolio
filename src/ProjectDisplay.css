@@ -1,0 +1,123 @@
+.display {
+  position:absolute; inset:0; overflow:clip; pointer-events:none;
+  font: 550 clamp(13px,min(1.27vw,2.4dvh),22px)/1.25 system-ui,sans-serif;
+  color:#fff9ef;
+}
+.object-tag:not([style]), .display:not([data-placed]), .display[inert] { visibility:hidden }
+.display :is(button,a) { cursor:pointer; pointer-events:auto }
+.object-tag {
+  --rise:clamp(30px,7.7dvh,108px);
+  position:absolute; top:0; left:0; width:2px; height:2px; white-space:nowrap;
+}
+.object-tag[data-object="cards"] { --rise:clamp(22px,4.6dvh,64px) }
+.display[data-mode=home] [data-object="cards"] {z-index:1}
+.object-hit {
+  position:absolute; top:var(--hit-y); width:var(--hit-w); height:var(--hit-h);
+  left:0; transform:translateX(-50%); border-radius:26%;
+}
+.object-name, .display-view, .display-back {
+  position:absolute; display:block; width:max-content;
+  padding:.31em .7em; background:#111319dd; border:1px solid #fff9;
+  box-shadow:0 3px 10px #0003,inset 0 1px 0 #fff2;
+  border-radius:.36em; transition:background .2s,border-color .2s, box-shadow .2s;
+}
+.object-name { left:0; bottom:0; transform:translate(-50%,50%) }
+.display[data-mode=home] .object-name { left:calc(.51 * var(--rise)); bottom:var(--rise); transform:translate(-27%,0) }
+.display[data-mode=home] .object-tag:before {
+  content:''; position:absolute; bottom:0; left:-1px; width:1.5px;
+  height:calc(var(--rise) * 1.14); transform-origin:bottom; transform:rotate(28deg);
+  background:#fff8ea; box-shadow:0 0 3px #0006;
+}
+.display[data-mode=home] .object-tag:after {
+  content:''; position:absolute; width:.7em; height:.7em; top:0; left:0;
+  transform:translate(-50%,-50%); border:1.6px solid #fff; border-radius:50%;
+  background:#ffae22; box-shadow:0 0 10px #ffaf3280;
+}
+.display[data-mode=projects] .object-name,.display-view,.display-back {
+  padding:.48em 1.12em;
+  border-radius:99px; border-color:#ffffff73;
+  background:linear-gradient(140deg,#ffffff14,#ffffff02),#18191eb0;
+  backdrop-filter:blur(14px);
+}
+.display [data-active=true] .object-name,.display-view {
+  font-size:1.07em; border-color:#ffbd55;
+  background:linear-gradient(120deg,#775432a6,#211c19df);
+  box-shadow:inset 0 1px 9px #ffc45029,0 2px 14px #ffb02d25;
+}
+.display [data-active=true] .object-name { font-size:1.36em; font-weight:700; padding:.38em 1.35em }
+.display .object-tag:is(:hover,:focus-visible) .object-name,.display-view:is(:hover,:focus-visible),.display-back:hover {
+  background:#442f1bef; border-color:#ffce7d; box-shadow:0 0 13px #ffb42555;
+}
+.display :focus-visible:not(.object-tag),.object-tag:focus-visible .object-name { outline:2px solid #ffcb72; outline-offset:4px }
+.display-arrow {
+  position:absolute; top:62%; width:44px; height:52px; transform:translate(-50%,-50%);
+  font:normal 46px/.9 Arial,sans-serif; text-shadow:0 2px 6px #000a;
+}
+.object-tag:focus-visible {outline:none}
+.display-arrow:hover {color:#ffc761}
+.display-arrow.prev { left:calc(var(--cx) - .189 * var(--span)) }
+.display-arrow.next { left:calc(var(--cx) + .223 * var(--span)) }
+.display-actions {
+  position:absolute; left:calc(var(--cx) + .017 * var(--span)); top:84%;
+  transform:translateX(-50%); text-align:center;
+}
+.display-view {position:relative; padding:.53em 1.3em}
+.display-view svg { display:inline-block; vertical-align:-.12em; width:1em; height:1em; margin-left:.46em }
+.display-dots {display:flex; justify-content:center; gap:1px}
+.display-dots button {height:clamp(22px,4dvh,40px); width:27px; display:grid; place-items:center}
+.display-dots button:after {content:''; background:#ffffff70; width:9px; height:9px; border-radius:50%}
+.display-dots [aria-current=true]:after {background:#ffb22b; box-shadow:0 0 9px #ffa62999}
+.display-back { display:none }
+@media(max-width:959px),(max-height:479px) {
+  .display-back {display:block; top:14px; left:12px; height:42px}
+  .display {font-size:clamp(11px,1.88vw,15px)}
+}
+@media (max-width:1179px) {
+  .display[data-mode=home] [data-object=atom] .object-name { left:0; transform:translate(-50%,0) }
+  .display[data-mode=home] [data-object=atom]:before { transform:none; height:var(--rise) }
+}
+@media(max-aspect-ratio: 89/100) {
+  .display {font-size:clamp(11px,3vw,15px)}
+  .display[data-mode=home] .object-name { transform:translate(-50%,0);left:0 }
+  .display[data-mode=home] .object-tag:before {transform:none;height:var(--rise)}
+  .display[data-mode=projects] .object-name { padding:.5em .72em }
+  .display-actions {top:85%;font-size:14px}
+  .display-arrow {top:74%;font-size:36px}
+  .display-arrow.prev {left:12%}
+  .display-arrow.next {left:88%}
+}
+@media(max-height:460px) {
+  .display-actions {top:83%}
+  .display-view {padding:.39em 1em}
+  .display-back {top:auto;bottom:10px;height:34px}
+}
+
+.sign-link {
+  position:absolute; transform:translateX(-50%); border-radius:10px;
+  background:transparent; padding:0; z-index:2;
+}
+.sign-link span {
+  position:absolute; top:100%; left:50%; padding:.35em .96em;
+  border-radius:99px; border:1px solid #f5c27fbb;
+  background:#211e1bec; color:#fff2df; white-space:nowrap;
+  box-shadow:0 4px 13px #0c070557; opacity:0;
+  transform:translate(-50%,-4px); pointer-events:none;
+}
+.sign-link svg {display:inline-block; width:1em; height:1em; vertical-align:-.1em; margin-left:.24em}
+.sign-link:is(:hover,:focus-visible) span {opacity:1; transform:translate(-50%,0); pointer-events:auto}
+@media (prefers-reduced-motion:no-preference) {
+  .sign-link span {transition:opacity .18s,transform .22s}
+}
+
+/* Let the trackpad show through when there is little room above the cards. */
+@media (min-aspect-ratio: 7/5) {
+  .display[data-mode=home] [data-object=cards]:after,
+  .display[data-mode=home] [data-object=cards]:before {left:calc(.052 * var(--span))}
+  .display[data-mode=home] [data-object=cards] .object-name {
+    left:calc(.103 * var(--span)); top:calc(.047 * var(--span));
+    bottom:auto; transform:translateY(-50%);
+  }
+  .display[data-mode=home] [data-object=cards]:before {
+    height:calc(.070 * var(--span)); transform:rotate(132.7deg);
+  }
+}

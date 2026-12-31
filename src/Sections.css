@@ -1,0 +1,134 @@
+/* The workbench stays in view around each sheet, with the original menu beside it. */
+.th-dock .th-popup.folio {
+  --pad: clamp(20px,2.5vw,50px);
+  --gap: clamp(14px,1.45vw,30px);
+  --amber: #ffc777;
+  inset:22dvh calc(var(--edge) + var(--width) + 2.15vw) auto var(--edge);
+  width:auto; max-height:75dvh;
+  padding:var(--pad);
+  color:#fff8ee; border:1px solid #ffefd650;
+  background:radial-gradient(ellipse at top left,#83644740,transparent 55%),
+    linear-gradient(130deg,#23201eee,#15191cf0);
+  backdrop-filter:blur(32px) saturate(1.12);
+  box-shadow:0 16px 52px #0805024d, inset 0 1px 1px #fff2;
+  border-radius:clamp(26px,2.5vw,44px);
+  scrollbar-color:#b19a76 transparent;
+  font: 450 clamp(14px,1.12vw,21px)/1.5 system-ui,sans-serif;
+}
+.folio .th-close {right:var(--pad);top:calc(var(--pad) - 8px); background:#ffffff09;border:1px solid #fff3}
+.folio-page :is(button,a) {cursor:pointer}
+.folio-page :is(button,a):focus-visible {outline:2px solid var(--amber);outline-offset:3px}
+.folio-return {color:#e9d8be; font-size:.93em}
+.folio-head>div {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px; margin:1.15em 0 1.45em}
+.folio h2 {font-size:clamp(32px,3.3vw,68px);font-weight:660;letter-spacing:-.045em;line-height:1.1}
+.folio-sort,.folio-switch button,.folio-links>* {
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;
+  border-radius:99px;border:1px solid #fff3;padding:.61em 1.05em;
+  font-size:.92em;background:#ffffff0b;font-weight:550;
+}
+.folio-sort svg,.object-name svg {width:1.1em; height:1.1em; stroke:currentColor;fill:none;stroke-width:1.6}
+.folio-list,.folio-awards,.folio-skills {display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
+.folio-tile,.folio-awards section,.folio-track button,.folio-profile figure {
+  background:linear-gradient(140deg,#ffffff10,#ffffff04),#1718195c;
+  box-shadow:0 6px 9px #0001,inset 0 1px 0 #ffffff08;
+  border:1px solid #fff3;border-radius:1.65em;overflow:hidden;
+}
+.folio-tile {display:flex;flex-direction:column;text-align:left}
+.folio-art,.folio-profile figure {
+  --wash:#88562880;
+  position:relative;display:grid;place-items:center;width:100%;
+  background:radial-gradient(ellipse at center,var(--wash),transparent 80%),#16161969;
+}
+.folio-art {height:clamp(108px,20dvh,310px);border-bottom:1px solid #fff2}
+[data-id=cards] .folio-art {--wash:#8939357a}
+[data-id=rover] .folio-art,.folio-profile figure {--wash:#336f678f}
+.folio-art:before,.folio-profile figure:before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);
+  background-size:1.35em 1.35em; mask-image:linear-gradient(140deg,#0008,transparent 56%,#0006);
+}
+.folio-art img,.folio-profile img {position:absolute;width:96%;height:96%;object-fit:contain;filter:drop-shadow(0 9px 9px #0006)}
+.folio-body {padding:1.2em 1.32em 1.03em;display:flex;flex:1;width:100%;flex-direction:column}
+.folio-date {display:block;color:var(--amber);font-weight:600;font-size:.82em;letter-spacing:.045em}
+.folio strong {display:block;font-size:1.45em;font-weight:640;line-height:1.22;letter-spacing:-.035em;margin:.18em 0 .42em}
+.folio-text,.folio p {color:#e1ddd7;display:block;font-size:.96em;line-height:1.55}
+.folio-tags,.folio-links,.folio-switch {display:flex;gap:.5em;flex-wrap:wrap}
+.folio-tags {margin-top:auto;padding-top:1.1em}
+.folio-tags span,.folio-skills span {background:#ffffff0e;color:#e3ded9;border:1px solid #fff2;border-radius:99px;padding:.26em .76em;font-size:.79em}
+.folio-more {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #fff2;margin-top:1.2em;padding-top:.78em;color:var(--amber);font-size:.92em;font-weight:620}
+.folio-more span {font-size:1.38em}
+.folio-track {position:relative;display:grid;gap:1em;--date:9.5em}
+.folio-track:before {content:'';position:absolute;top:2.45em;bottom:2.45em;left:var(--date);width:1.5px;background:linear-gradient(#ffe1a800,#f7ac42 12%,#faad44 88%,#ffe1a800)}
+.folio-track li {display:grid;grid-template-columns:var(--date) 1fr;align-items:center}
+.folio-track .folio-date {position:relative;font-size:.98em}
+.folio-track .folio-date:after {content:'';position:absolute;right:0;top:50%;transform:translate(50%,-50%);height:.88em;width:.88em;border-radius:50%;border:2px solid #ffdfae;background:#ffae30;box-shadow:0 0 14px #ffb12c99}
+.folio-track button {text-align:left;display:grid;grid-template-columns:6.5em 1fr 1.5em;align-items:center;gap:1.3em;padding:.93em 1.35em;margin-left:2em}
+.folio-track strong {font-size:1.23em;margin:0 0 .16em}
+.folio-track button>span:last-child {color:var(--amber);font-size:1.48em}
+.folio-awards {grid-template-columns:1fr 1fr}
+.folio-awards section {display:flex;align-items:center;gap:1.3em;padding:2.2em 1.6em}
+.folio-seal {
+  display:grid;place-items:center;flex-shrink:0;width:5.3em;aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(145deg,#ffd391,#8c5a24 48%,#d7a363 75%,#f5d299);
+  box-shadow:0 5px 12px #0005,inset 0 1px 2px #ffefc9;
+}
+.folio-seal svg {width:88%;height:88%;padding:15%;border-radius:50%;color:#ffdeab;background:#412b1e;stroke-width:1.3}
+.folio-awards section+section .folio-seal {filter:saturate(.24)}
+.folio h3 {font-size:1.3em;font-weight:600;margin:1.5em 0 .64em}
+.folio-skills {display:flex;flex-wrap:wrap;gap:.65em}
+.folio-skills span {font-size:1em;padding:.52em 1.2em}
+.folio-profile {display:grid;grid-template-columns:1.32fr 1fr;gap:var(--pad);align-items:center;padding-bottom:.4em}
+.folio-profile strong {font-size:1.95em}
+.folio-profile figure {min-height:13em;aspect-ratio:1.46}
+.folio-profile p {margin:.85em 0; font-size:1.08em;max-width:54ch;text-wrap:pretty}
+.folio-switch,.folio-links {margin-top:1.65em}
+.folio-switch [aria-pressed=true],.folio-links a:first-child {background:#ffc579;color:#261d16;border-color:#ffdea5}
+.folio-ball {width:53%;filter:drop-shadow(0 9px 10px #0005)}
+.folio-page :is(button,a):hover {border-color:#ffcf8db8}
+.folio-return:hover {color:var(--amber)}
+@media(prefers-reduced-motion:no-preference) {
+  .folio-page :is(button,a),.folio-art img {transition:transform .3s,border-color .25s}
+  .folio-tile:hover,.folio-track button:hover {transform:translateY(-3px)}
+  .folio-tile:hover img {transform:scale(1.065) rotate(-2deg)}
+}
+@media(max-height:720px) {
+  .th-dock .th-popup.folio {--pad:18px}
+  .folio-head>div {margin:.7em 0 1em}
+  .folio-body {padding:1em}
+}
+.th-dock.th-compact .th-popup.folio {inset:var(--edge) var(--edge) auto;max-height:calc(100dvh - 2 * var(--edge));width:auto}
+@media(max-width:830px){
+  .folio-list,.folio-awards,.folio-profile {grid-template-columns:1fr}
+  .folio-tile {display:grid;grid-template-columns:35% 1fr}
+  .folio-art {height:100%;border-bottom:0}
+  .folio-profile figure {min-height:0;max-height:200px;width:100%}
+  .folio-track {--date:7.5em}
+  .folio-track button {grid-template-columns:1fr auto;margin-left:1.3em}
+  .folio-track img {display:none}
+}
+@media(max-width:560px) {
+  .folio-list {gap:1.4em}
+  .folio-tile {display:flex}
+  .folio-art {height:150px}
+  .folio-track {--date:6px;gap:1.45em}
+  .folio-track:before {top:.75em;bottom:1em}
+  .folio-track li {display:block;position:relative;padding-left:1.75em}
+  .folio-track .folio-date:after {left:calc(-1.785em + 6px);right:auto;transform:translate(-50%,-50%)}
+  .folio-track button {padding:1em;gap:.3em;margin:.55em 0 0;width:100%}
+  .folio-awards section {padding:1.2em;gap:1em}
+  .folio-seal {width:4.1em}
+  .folio-awards strong {font-size:1.25em}
+  .folio-switch button {font-size:.86em;padding:.55em .78em}
+  .folio-links>* {padding:.66em .93em}
+  .folio-sort {font-size:.82em}
+}
+.display[data-mode=home] .object-name small {
+  display:block;text-transform:uppercase;letter-spacing:.16em;
+  font-size:max(9px,.57em);font-weight:700;line-height:1.4;color:#ffc468;
+}
+.display[data-mode=home] .object-name svg {display:inline-block;margin-left:.35em;width:.9em;vertical-align:middle}
+.display[data-mode=home] .object-tag:is([data-object=book],[data-object=laptop]):after {background:#303137;box-shadow:none}
+.display[data-mode=home] .object-tag:is([data-object=book],[data-object=laptop]) .object-name {border-radius:99px}
+@media(min-aspect-ratio:7/5) {
+  .display[data-mode=home] [data-object=cards] .object-name {margin-top:6px}
+}

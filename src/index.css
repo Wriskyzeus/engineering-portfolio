@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+/* The HTML title remains accessible underneath the full-bleed 3D view. */
+.portfolio {
+  position: relative;
+  height: 100dvh;
+  color: white;
+  background: radial-gradient(ellipse at 15% 0%, #54463a, #242427 52%, #141619);
+}
+.portfolio-intro {
+  position: absolute;
+  top: max(78px, 10dvh);
+  left: 5%;
+  width: 68%;
+  text-align: center;
+  color: #ffead3;
+}
+.portfolio-intro h1 {
+  font: 800 min(6vw, 10dvh)/1.1 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  text-shadow: 0 .08em .2em #140a0770;
+}
+.portfolio-intro p {
+  margin: .55em auto 0;
+  max-width: 64ch;
+  text-wrap: balance;
+  font: 500 clamp(.9rem, 1.6vw, 1.4rem)/1.45 system-ui, sans-serif;
+}
+@media (max-width: 959px), (max-height: 479px), (max-aspect-ratio: 159/100) {
+  .portfolio-intro { width: 90% }
+  .portfolio-intro h1 { font-size: min(9vw, 10dvh) }
+}

@@ -11,7 +11,7 @@ const at = (distance: number) => neck.clone().addScaledVector(aim, distance)
 
 // An indoor reflection map for the metal only. Broad windows and narrow strips
 // keep the edges readable as the camera moves, without loading an HDR file.
-function studio() {
+export function studio() {
   const w = 256, h = 128
   const data = new Float32Array(w * h * 4)
   for (let j = 0; j < h; j++) {
@@ -52,15 +52,15 @@ function buildLamp() {
     if (!batches.has(material)) batches.set(material, [])
     batches.get(material)!.push(geo.index ? geo.toNonIndexed() : geo)
   }
-  function rod(m: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, r: number, facets = 24) {
+  function rod(m: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, r: number, facets = 16) {
     add(m, new THREE.CylinderGeometry(r, r, a.distanceTo(b), facets),
       a.clone().lerp(b, .5), b.clone().sub(a))
   }
   function lathe(m: THREE.Material, profile: number[][], center = v(0,0), axis = up) {
-    add(m, new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 64), center, axis)
+    add(m, new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 48), center, axis)
   }
   function wire(m: THREE.Material, points: THREE.Vector3[], radius: number, segments = 48) {
-    add(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), segments, radius, 8))
+    add(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), segments, radius, 6))
   }
   function bar(a: THREE.Vector3, b: THREE.Vector3, w: number, depth: number) {
     add(enamel, new RoundedBoxGeometry(w, a.distanceTo(b), depth, 2, .012),
@@ -102,7 +102,7 @@ function buildLamp() {
       coil.push(along(start+.058 + (end-start-.116)*t, .039*Math.sin(angle), .005+.039*Math.cos(angle)))
     }
     coil.push(along(end-.039,0,.044), along(end,0,.044))
-    wire(steel, coil, .009, turns * 12)
+    wire(steel, coil, .009, turns * 9)
   }
   link(foot, elbow, .135, .67)
   link(elbow, neck, .135, .64)
@@ -144,9 +144,9 @@ function buildLamp() {
   }
   inside.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   add(lining, inside, neck, rear)
-  add(brass, new THREE.TorusGeometry(.483,.013,10,72).rotateX(Math.PI/2), at(.852), rear)
+  add(brass, new THREE.TorusGeometry(.483,.013,8,56).rotateX(Math.PI/2), at(.852), rear)
   rod(bulb, at(.385), at(.526), .132)
-  add(bulb, new THREE.SphereGeometry(.194,40,24).scale(1,1.19,1), at(.675), rear)
+  add(bulb, new THREE.SphereGeometry(.194,24,16).scale(1,1.19,1), at(.675), rear)
 
   const meshes = Array.from(batches, ([material, parts]) => {
     const geometry = mergeGeometries(parts)

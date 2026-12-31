@@ -125,7 +125,8 @@ function buildLine(small: boolean) {
   const bevel = small ? 1.3 : 3.9
   const depth = small ? 10 : 35
   const solid = new THREE.ExtrudeGeometry(letters, {
-    depth, bevelThickness: bevel, bevelSize: bevel, bevelSegments: small ? 2 : 7, curveSegments: small ? 3 : 8,
+    depth, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: small ? 2 : 4, curveSegments: small ? 2 : 6,
   })
   solid.computeBoundingBox()
   const { min, max } = solid.boundingBox!

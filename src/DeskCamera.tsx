@@ -25,6 +25,7 @@ export function DeskCamera({ onMove }: { onMove: (x: number, y: number) => void 
   const snap = useRef(true)
 
   useEffect(() => {
+    const area = canvas.closest<HTMLElement>('.portfolio') ?? canvas
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     function centre() {
@@ -44,17 +45,17 @@ export function DeskCamera({ onMove }: { onMove: (x: number, y: number) => void 
       invalidate()
     }
 
-    canvas.addEventListener('pointermove', follow)
-    canvas.addEventListener('pointerleave', centre)
-    canvas.addEventListener('pointercancel', centre)
+    area.addEventListener('pointermove', follow)
+    area.addEventListener('pointerleave', centre)
+    area.addEventListener('pointercancel', centre)
     window.addEventListener('blur', centre)
     window.addEventListener('resize', centre)
     document.addEventListener('visibilitychange', centre)
     reduced.addEventListener('change', centre)
     return () => {
-      canvas.removeEventListener('pointermove', follow)
-      canvas.removeEventListener('pointerleave', centre)
-      canvas.removeEventListener('pointercancel', centre)
+      area.removeEventListener('pointermove', follow)
+      area.removeEventListener('pointerleave', centre)
+      area.removeEventListener('pointercancel', centre)
       window.removeEventListener('blur', centre)
       window.removeEventListener('resize', centre)
       document.removeEventListener('visibilitychange', centre)
