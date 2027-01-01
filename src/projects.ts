@@ -1,5 +1,6 @@
 // One source for the menu, project details and scene.
-export const links: { github: string; linkedin: string; resume?: string } = {
+export const links: { github: string; linkedin: string; email: string; resume?: string } = {
+  email: 'thadd095@uottawa.ca',
   github: 'https://github.com/Wriskyzeus',
   linkedin: 'https://www.linkedin.com/in/toufic-haddad-201681428/',
 }

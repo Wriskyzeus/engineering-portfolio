@@ -36,6 +36,8 @@ const paths = {
   mail: 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Zm-1 2 9 6 9-6',
   resume: 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',
   external: 'M5 19 19 5M6 5h13v13',
+  copy: 'M9 9h11v12H9zM15 6V3H4v12h2',
+  check: 'm5 12 4 4L19 6',
   download: 'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
   collapse: 'M5 15l7-7 7 7',
   close: 'M6 6l12 12M6 18 18 6',
@@ -99,6 +101,48 @@ function Menu({ select, page, expanded, ready }: {
   </nav>
 }
 
+function Contact() {
+  const [message, setMessage] = useState('')
+  const address = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    if (!message) return
+    const timeout = window.setTimeout(() => setMessage(''), 3500)
+    return () => window.clearTimeout(timeout)
+  }, [message])
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(links.email)
+      setMessage('Email copied')
+    } catch {
+      if (!address.current) return
+      const selection = window.getSelection()
+      if (selection) selection.selectAllChildren(address.current)
+      setMessage('Copy the address manually')
+    }
+  }
+
+  return <div className="folio-profile contact-panel">
+    <div>
+      <div className="contact-season">Seeking a Summer 2027 internship</div>
+      <strong>Let’s connect.</strong>
+      <p>I’m based in Ottawa and open to relocating anywhere in Canada. If you’re hiring an engineering intern or have a question about one of my projects, I’d love to hear from you.</p>
+      {links.email && <div className="contact-email">
+        <a ref={address} href={'mailto:' + links.email}><Icon id="mail"/><span>{links.email}</span></a>
+        <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address">
+          <Icon id={message === 'Email copied' ? 'check' : 'copy'}/>
+        </button>
+        <span role="status">{message}</span>
+      </div>}
+      <div className="folio-links">
+        <a href={links.linkedin} target="_blank" rel="noopener noreferrer"><Icon id="linkedin"/>LinkedIn<Icon id="external"/></a>
+        <a href={links.github} target="_blank" rel="noopener noreferrer"><Icon id="github"/>GitHub<Icon id="external"/></a>
+      </div>
+    </div>
+    <figure><img src={laptop} alt=""/></figure>
+  </div>
+}
+
 const guide = {
   atom: { date:'Fall 2026', topic:'Quantum computing', art:atom, tools:['Qiskit','Python'] },
   cards: { date:'Nov 21, 2026', topic:'Game strategy', art:cards, tools:['Python','Monte Carlo'] },
@@ -144,17 +188,7 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
     </div>}
     {page==='time' && <Timeline newest={newest} select={select}/>}
     {page==='medal' && <Certifications/>}
-    {page==='mail' && <div className="folio-profile">
-      <div>
-          <strong>Let’s connect.</strong>
-          <p>Have an internship or an engineering project in mind? Send me a message on LinkedIn.</p>
-          <div className="folio-links">
-            <a href={links.linkedin} target="_blank" rel="noopener noreferrer"><Icon id="linkedin"/>LinkedIn<Icon id="external"/></a>
-            <a href={links.github} target="_blank" rel="noopener noreferrer"><Icon id="github"/>GitHub<Icon id="external"/></a>
-          </div>
-      </div>
-      <figure><img src={laptop} alt=""/></figure>
-    </div>}
+    {page==='mail' && <Contact/>}
     {page==='resume' && <div className="folio-profile">
       <div><strong>Toufic Haddad</strong><p>Electrical Engineering and Computer Technology · University of Ottawa</p>
         <div className="folio-links"><a href={links.linkedin} target="_blank" rel="noopener noreferrer">Request my résumé on LinkedIn <Icon id="external"/></a></div>
