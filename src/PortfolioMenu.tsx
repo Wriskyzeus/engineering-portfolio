@@ -3,6 +3,7 @@ import './PortfolioMenu.css'
 import './Sections.css'
 import About from './About'
 import Timeline from './Timeline'
+import Certifications from './Certifications'
 import rover from './rover.webp'
 import cards from './cards.webp'
 import atom from './atom.webp'
@@ -136,18 +137,7 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
       })}
     </div>}
     {page==='time' && <Timeline newest={newest} select={select}/>}
-    {page==='medal' && <>
-      <div className="folio-awards">
-        {(['Qiskit Fall Fest 2026','Onshape CAD'] as const).map((name,i)=>
-          <section key={name}>
-            <span className="folio-seal"><Icon id={i?'medal':'atom'}/></span>
-            <div><small className="folio-date">{i?'Workshop badge':'Participation certificate'}</small>
-            <strong>{name}</strong><span className="folio-text">{i?'CEED · University of Ottawa':'University of Ottawa'}</span></div>
-          </section>)}
-      </div>
-      <h3>Workshops</h3>
-      <div className="folio-skills">{['Arduino','Soldering','3D scanning'].map(t=><span key={t}>{t}</span>)}</div>
-    </>}
+    {page==='medal' && <Certifications/>}
     {page==='mail' && <div className="folio-profile">
       <div>
           <strong>Let’s connect.</strong>
