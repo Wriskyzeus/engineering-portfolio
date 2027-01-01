@@ -1,0 +1,77 @@
+.quantum {--line:1px solid #ffedd52c}
+.quantum header,.quantum footer,.quantum footer div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.55em 1.25em}
+.quantum header {margin:.6em 0 .45em}
+.quantum [role=tablist] {display:flex;gap:clamp(14px,2vw,36px);border-bottom:var(--line);margin-bottom:1.2em}
+.quantum [role=tab] {min-height:44px;padding:.6em 0;color:#d7cfc6;border-bottom:2px solid transparent;font-weight:600}
+.quantum [role=tab][aria-selected=true] {color:var(--amber);border-color:var(--amber)}
+.quantum [role=tabpanel]:not([hidden]) {display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:var(--pad);min-height:18.5em}
+.quantum h3 {font-size:1.55em;line-height:1.18;font-weight:650;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.quantum h4 {margin-top:.9em;font-size:1.05em;font-weight:630}
+.quantum p {margin-top:.36em;line-height:1.49;text-wrap:pretty}
+.quantum figure {min-width:0;background:linear-gradient(145deg,#303a38a0,#141919bf);border:var(--line);border-radius:1.4em;padding:1em;text-align:center}
+.quantum .quantum-photo {padding:.55em}
+.quantum-photo img {border-radius:1em;width:100%}
+.quantum-photo figcaption {font-size:.86em;margin:.6em 0 .15em;color:#e2dbd3}
+.quantum footer,.quantum small {font-size:.86em;color:#d8cfc2}
+.quantum b,.quantum footer :is(button,a):hover,.quantum details :is(a,summary) {color:var(--amber)}
+.quantum details {border-top:var(--line);padding-top:.8em;margin-top:.85em}
+.quantum summary {cursor:pointer;font-weight:600}
+.quantum details a {display:inline-block;margin-top:.65em}
+.q-choice {display:flex;gap:.55em;margin:1em 0;flex-wrap:wrap}
+.q-choice button {padding:.45em 1.05em;min-height:44px;border:var(--line);border-radius:2em;background:#ffffff07;font-size:.94em;font-weight:600}
+.q-choice button:hover {border-color:var(--amber)}
+.q-choice button[aria-pressed=true] {background:var(--amber);color:#211b14}
+.q-plot figcaption,.q-bars figcaption {font-size:1.03em;font-weight:620;line-height:1.25}
+.q-plot>svg {display:block;width:100%;max-height:13.5em;margin:.4em 0}
+.q-plot text {font:13px system-ui,sans-serif;fill:#e5e1da}
+.q-key {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.3em 1em;font-size:.85em}
+.q-key span:before {content:'';display:inline-block;width:.63em;height:.63em;background:#fff9ed;border-radius:50%;margin-right:.42em}
+.q-key span:nth-child(2):before,.q-key span:nth-child(3):before {width:1.1em;height:0;background:none;border-radius:0;border-top:2px solid var(--amber);vertical-align:middle}
+.q-key span:nth-child(3):before {border-top:2px dashed #8ae3d7}
+.q-symbol {display:inline-flex;align-items:center;gap:.05em;font-weight:400;vertical-align:middle}
+.q-symbol .q-math {font-size:1.14em}
+.quantum .q-math path:not([stroke]) {stroke:currentColor;stroke-width:.016;stroke-linejoin:round}
+.quantum .q-math path[stroke] {stroke-width:.56}
+.q-plot svg svg path {stroke:#e5e1da;stroke-width:.016;stroke-linejoin:round}
+.q-context {
+  display:flex;align-items:center;justify-content:center;gap:.35em 1.1em;flex-wrap:wrap;
+  margin-top:.65em;padding-top:.55em;border-top:var(--line)
+}
+.q-context .q-math {font-size:1.2em;color:#fff4df}
+.q-context span {white-space:nowrap}
+@media(max-width:420px){
+  .q-plot .q-context span:last-child {flex-basis:100%}
+  .q-context {column-gap:.85em}
+}
+.q-bars .q-choice {justify-content:center}
+.q-bar {display:grid;grid-template-columns:6.9em 1fr 3.2em;align-items:center;gap:.55em;padding:.55em 0;font-size:.94em;text-align:left;font-variant-numeric:tabular-nums}
+.q-bar>div {height:.8em;background:#ffffff0f;border-radius:.3em;overflow:hidden}
+.q-bar>div>div {height:100%;background:#c3cbc6;border-radius:inherit}
+.q-bar:nth-child(4) {color:var(--amber);font-weight:650}
+.q-bar:nth-child(4)>div>div {background:var(--amber)}
+.q-bar span:last-child {text-align:right}
+.quantum footer {border-top:var(--line);margin-top:1.15em;padding-top:.9em}
+.quantum footer :is(a,button) {font-weight:600;color:#fff4e2;line-height:2.2}
+.quantum footer svg {display:inline;vertical-align:-.14em;width:1em;height:1em;stroke:var(--amber);stroke-width:1.6;fill:none;margin-left:.35em}
+@media(min-width:831px){
+  .q-plot>svg {margin:.12em 0}
+  .th-dock .th-popup.folio[data-page=atom] {padding-block:clamp(18px,1.65vw,30px)}
+  .quantum header {margin:.48em 0 .3em}
+  .quantum [role=tablist] {margin-bottom:.95em}
+  .quantum footer {margin-top:.85em;padding-top:.55em}
+  .quantum h4 {margin-top:.72em}
+}
+@media(max-width:830px){
+  .quantum .quantum-photo {max-width:480px;justify-self:center}
+  .quantum [role=tabpanel]:not([hidden]) {grid-template-columns:1fr}
+  .quantum footer :is(a,button) {font-size:1.1em;line-height:44px}
+}
+@media(max-width:420px){
+  .quantum [role=tablist] {justify-content:space-between;gap:4px;font-size:clamp(11.5px,3.55vw,14px)}
+  .quantum figure {padding:.7em}
+
+  .quantum .q-bars button {padding:.4em .8em}
+  .q-bar {font-size:.89em}
+  .q-plot text {font-size:15px}
+  .q-key {font-size:.8em}
+}

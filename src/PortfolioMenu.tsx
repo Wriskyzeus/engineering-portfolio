@@ -6,6 +6,7 @@ import Timeline from './Timeline'
 import Certifications from './Certifications'
 import Seekr from './Seekr'
 import PokerBot from './PokerBot'
+import Quantum from './Quantum'
 import rover from './rover.webp'
 import cards from './cards.webp'
 import atom from './atom.webp'
@@ -113,6 +114,7 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
   const sortable=page==='all'||page==='time'
   if (project?.id==='rover') return <Seekr repository={links.github+'/'+project.repo} back={()=>select(null)} all={()=>select('all')}/>
   if (project?.id==='cards') return <PokerBot repository={links.github+'/'+project.repo} back={()=>select(null)} all={()=>select('all')}/>
+  if (project?.id==='atom') return <Quantum repository={links.github+'/'+project.repo} back={()=>select(null)} all={()=>select('all')}/>
   if (page==='about') return <About back={()=>select(null)} viewProject={select}/>
   return <article className="folio-page">
     <header className="folio-head">
@@ -152,17 +154,6 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
           </div>
       </div>
       <figure><img src={laptop} alt=""/></figure>
-    </div>}
-    {project && <div className="folio-profile">
-      <div>
-        <span className="folio-date">{project.status}</span>
-        <p>{project.summary}</p><p>{project.detail}</p>
-        <div className="folio-links">
-          <a href={links.github+'/'+project.repo} target="_blank" rel="noopener noreferrer"><Icon id="github"/>Repository<Icon id="external"/></a>
-          <button onClick={()=>select('all')}>All projects →</button>
-        </div>
-      </div>
-      <figure><img src={guide[project.id].art} alt=""/></figure>
     </div>}
     {page==='resume' && <div className="folio-profile">
       <div><strong>Toufic Haddad</strong><p>Electrical Engineering and Computer Technology · University of Ottawa</p>
