@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import './PortfolioMenu.css'
 import './Sections.css'
+import About from './About'
 import rover from './rover.webp'
 import cards from './cards.webp'
 import atom from './atom.webp'
@@ -100,19 +101,13 @@ const guide = {
 }
 // Keep the carousel independent from the chronological order of the index.
 const ordered = (['atom','cards','rover'] as const).map(id=>projects.find(p=>p.id===id)!)
-const topics = {
-  Engineering: 'I’m interested in embedded systems, especially how a robot senses its surroundings and decides when to stop.',
-  Basketball: 'Outside the lab, I spend time on the basketball court.',
-  Tutoring: 'I also enjoy tutoring and helping other students work through problems.',
-}
 function Details({ page, select }: { page: Section; select: (page: Page) => void }) {
   const [newest,setNewest]=useState(false)
-  const [interest,setInterest]=useState<keyof typeof topics>('Engineering')
   const project = projects.find(p=>p.id===page)
   const title = page in sections ? sections[page as keyof typeof sections] : project?.name
   const entries = newest ? [...ordered].reverse() : ordered
   const sortable=page==='all'||page==='time'
-  const separate=page==='about'||page==='mail'
+  if (page==='about') return <About back={()=>select(null)} viewProject={select}/>
   return <article className="folio-page">
     <header className="folio-head">
       <button className="folio-return" onClick={()=>select(null)}>← Workbench</button>
@@ -164,32 +159,16 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
       <h3>Workshops</h3>
       <div className="folio-skills">{['Arduino','Soldering','3D scanning'].map(t=><span key={t}>{t}</span>)}</div>
     </>}
-    {separate && <div className="folio-profile">
+    {page==='mail' && <div className="folio-profile">
       <div>
-        {page==='about'?<>
-          <strong>Hi, I’m Toufic.</strong>
-          <p>I study Electrical Engineering and Computer Technology at the University of Ottawa.</p>
-          <div className="folio-switch">{(Object.keys(topics) as (keyof typeof topics)[]).map(k=>
-            <button key={k} aria-pressed={k===interest} onClick={()=>setInterest(k)}>{k}</button>)}</div>
-          <p aria-live="polite">{topics[interest]}</p>
-        </>:<>
           <strong>Let’s connect.</strong>
           <p>Have an internship or an engineering project in mind? Send me a message on LinkedIn.</p>
           <div className="folio-links">
             <a href={links.linkedin} target="_blank" rel="noopener noreferrer"><Icon id="linkedin"/>LinkedIn<Icon id="external"/></a>
             <a href={links.github} target="_blank" rel="noopener noreferrer"><Icon id="github"/>GitHub<Icon id="external"/></a>
           </div>
-        </>}
       </div>
-      <figure>
-        {page==='about' && interest==='Basketball'?
-          <svg viewBox="0 0 120 120" aria-hidden="true" className="folio-ball">
-            <defs><radialGradient id="orange" cx=".28" cy=".24" r=".77"><stop stopColor="#ffb86a"/><stop offset=".64" stopColor="#c86625"/><stop offset="1" stopColor="#733816"/></radialGradient></defs>
-            <circle cx="60" cy="60" r="54" fill="url(#orange)"/>
-            <path d="M6 60H114M60 6V114M22 22Q73 60 22 98M98 22Q47 60 98 98" stroke="#332114" fill="none" strokeWidth="3" transform="rotate(30 60 60)"/>
-          </svg>
-        :<img src={page==='mail'?laptop:interest==='Tutoring'?book:rover} alt=""/>}
-      </figure>
+      <figure><img src={laptop} alt=""/></figure>
     </div>}
     {project && <div className="folio-profile">
       <div>
