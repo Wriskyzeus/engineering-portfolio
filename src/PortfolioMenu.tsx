@@ -4,6 +4,7 @@ import './Sections.css'
 import About from './About'
 import Timeline from './Timeline'
 import Certifications from './Certifications'
+import Seekr from './Seekr'
 import rover from './rover.webp'
 import cards from './cards.webp'
 import atom from './atom.webp'
@@ -109,6 +110,7 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
   const title = page in sections ? sections[page as keyof typeof sections] : project?.name
   const entries = newest ? [...ordered].reverse() : ordered
   const sortable=page==='all'||page==='time'
+  if (project?.id==='rover') return <Seekr repository={links.github+'/'+project.repo} back={()=>select(null)} all={()=>select('all')}/>
   if (page==='about') return <About back={()=>select(null)} viewProject={select}/>
   return <article className="folio-page">
     <header className="folio-head">
