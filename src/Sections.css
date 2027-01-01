@@ -28,7 +28,7 @@
 }
 .folio-sort svg,.object-name svg {width:1.1em; height:1.1em; stroke:currentColor;fill:none;stroke-width:1.6}
 .folio-list,.folio-awards,.folio-skills {display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
-.folio-tile,.folio-awards section,.folio-track button,.folio-profile figure {
+.folio-tile,.folio-awards section,.folio-profile figure {
   background:linear-gradient(140deg,#ffffff10,#ffffff04),#1718195c;
   box-shadow:0 6px 9px #0001,inset 0 1px 0 #ffffff08;
   border:1px solid #fff3;border-radius:1.65em;overflow:hidden;
@@ -57,14 +57,6 @@
 .folio-tags span,.folio-skills span {background:#ffffff0e;color:#e3ded9;border:1px solid #fff2;border-radius:99px;padding:.26em .76em;font-size:.79em}
 .folio-more {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #fff2;margin-top:1.2em;padding-top:.78em;color:var(--amber);font-size:.92em;font-weight:620}
 .folio-more span {font-size:1.38em}
-.folio-track {position:relative;display:grid;gap:1em;--date:9.5em}
-.folio-track:before {content:'';position:absolute;top:2.45em;bottom:2.45em;left:var(--date);width:1.5px;background:linear-gradient(#ffe1a800,#f7ac42 12%,#faad44 88%,#ffe1a800)}
-.folio-track li {display:grid;grid-template-columns:var(--date) 1fr;align-items:center}
-.folio-track .folio-date {position:relative;font-size:.98em}
-.folio-track .folio-date:after {content:'';position:absolute;right:0;top:50%;transform:translate(50%,-50%);height:.88em;width:.88em;border-radius:50%;border:2px solid #ffdfae;background:#ffae30;box-shadow:0 0 14px #ffb12c99}
-.folio-track button {text-align:left;display:grid;grid-template-columns:6.5em 1fr 1.5em;align-items:center;gap:1.3em;padding:.93em 1.35em;margin-left:2em}
-.folio-track strong {font-size:1.23em;margin:0 0 .16em}
-.folio-track button>span:last-child {color:var(--amber);font-size:1.48em}
 .folio-awards {grid-template-columns:1fr 1fr}
 .folio-awards section {display:flex;align-items:center;gap:1.3em;padding:2.2em 1.6em}
 .folio-seal {
@@ -88,7 +80,7 @@
 .folio-return:hover {color:var(--amber)}
 @media(prefers-reduced-motion:no-preference) {
   .folio-page :is(button,a),.folio-art img {transition:transform .3s,border-color .25s}
-  .folio-tile:hover,.folio-track button:hover {transform:translateY(-3px)}
+  .folio-tile:hover {transform:translateY(-3px)}
   .folio-tile:hover img {transform:scale(1.065) rotate(-2deg)}
 }
 @media(max-height:720px) {
@@ -102,19 +94,11 @@
   .folio-tile {display:grid;grid-template-columns:35% 1fr}
   .folio-art {height:100%;border-bottom:0}
   .folio-profile figure {min-height:0;max-height:200px;width:100%}
-  .folio-track {--date:7.5em}
-  .folio-track button {grid-template-columns:1fr auto;margin-left:1.3em}
-  .folio-track img {display:none}
 }
 @media(max-width:560px) {
   .folio-list {gap:1.4em}
   .folio-tile {display:flex}
   .folio-art {height:150px}
-  .folio-track {--date:6px;gap:1.45em}
-  .folio-track:before {top:.75em;bottom:1em}
-  .folio-track li {display:block;position:relative;padding-left:1.75em}
-  .folio-track .folio-date:after {left:calc(-1.785em + 6px);right:auto;transform:translate(-50%,-50%)}
-  .folio-track button {padding:1em;gap:.3em;margin:.55em 0 0;width:100%}
   .folio-awards section {padding:1.2em;gap:1em}
   .folio-seal {width:4.1em}
   .folio-awards strong {font-size:1.25em}

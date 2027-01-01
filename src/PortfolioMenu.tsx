@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import './PortfolioMenu.css'
 import './Sections.css'
 import About from './About'
+import Timeline from './Timeline'
 import rover from './rover.webp'
 import cards from './cards.webp'
 import atom from './atom.webp'
@@ -95,9 +96,9 @@ function Menu({ select, page, expanded, ready }: {
 }
 
 const guide = {
-  atom: { date:'Fall 2026', topic:'Quantum computing', art:atom, tools:['Qiskit','Python'], event:'Qiskit Fall Fest', note:'Investigated ways to reduce measurement errors on an IBM quantum processor.' },
-  cards: { date:'Nov 21, 2026', topic:'Game strategy', art:cards, tools:['Python','Monte Carlo'], event:'Poker Bot Hackathon', note:'Placed fourth out of 24 teams at the IEEE uOttawa × LARUS hackathon.' },
-  rover: { date:'Ongoing', topic:'Robotics', art:rover, tools:['ESP32','Raspberry Pi'], event:'SEEKR', note:'Developing motor control, encoder feedback and boundary sensing for a search robot.' },
+  atom: { date:'Fall 2026', topic:'Quantum computing', art:atom, tools:['Qiskit','Python'] },
+  cards: { date:'Nov 21, 2026', topic:'Game strategy', art:cards, tools:['Python','Monte Carlo'] },
+  rover: { date:'Ongoing', topic:'Robotics', art:rover, tools:['ESP32','Raspberry Pi'] },
 }
 // Keep the carousel independent from the chronological order of the index.
 const ordered = (['atom','cards','rover'] as const).map(id=>projects.find(p=>p.id===id)!)
@@ -134,19 +135,7 @@ function Details({ page, select }: { page: Section; select: (page: Page) => void
         </button>
       })}
     </div>}
-    {page==='time' && <ol className="folio-track">
-      {entries.map(({id})=>{
-        const d=guide[id]
-        return <li key={id}>
-          <span className="folio-date">{d.date}</span>
-          <button onClick={()=>select(id)}>
-            <img src={d.art} alt=""/>
-            <span><strong>{d.event}</strong><span className="folio-text">{d.note}</span></span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </li>
-      })}
-    </ol>}
+    {page==='time' && <Timeline newest={newest} select={select}/>}
     {page==='medal' && <>
       <div className="folio-awards">
         {(['Qiskit Fall Fest 2026','Onshape CAD'] as const).map((name,i)=>
